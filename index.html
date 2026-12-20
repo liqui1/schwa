@@ -320,6 +320,27 @@ button.ptk:not(.on){background:#fff!important;color:var(--ink)!important}
 .set #tSize,.set #darkSet{grid-column:2/-1;justify-self:start;justify-content:flex-start;display:flex;flex-wrap:wrap;gap:8px}
 html.dark body{background-color:var(--bg)}
 html.dark .bubble{background:#fbfff5}
+.rTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.coinChip{display:inline-block;background:#ffe9a8;color:#7a5200;border:2px solid #e8b53a;border-radius:99px;padding:2px 10px;font-weight:800;font-size:.85em;white-space:nowrap}
+.rScene{position:relative;width:100%;max-width:460px;margin:0 auto 6px;aspect-ratio:3/2;border:3px solid #3a1430;border-radius:16px;overflow:hidden}
+.rScene.room{background:radial-gradient(circle,#ffc6db 1.4px,transparent 1.6px) 0 0/18px 18px,linear-gradient(to bottom,#ffe3ee 0 60%,#c98a5a 60% 61.5%,#e0a56f 61.5% 100%)}
+.rScene.room::after{content:"";position:absolute;left:0;right:0;top:61.5%;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 23%,rgba(122,79,42,.35) 23% 23.6%);pointer-events:none}
+.rScene.garden{background:linear-gradient(to bottom,#bfe6ff 0 40%,#d9f0ff 40% 44%,#9be6a0 44% 100%)}
+.rScene.garden::before{content:"";position:absolute;left:0;right:0;top:34%;height:12%;background:repeating-linear-gradient(90deg,#fffaf2 0 3%,transparent 3% 8%),linear-gradient(transparent 30%,#fffaf2 30% 42%,transparent 42% 70%,#fffaf2 70% 82%,transparent 82%);pointer-events:none}
+.rItem,#roomBody button.rItem{position:absolute!important;width:20%;aspect-ratio:1;transform:translate(-50%,-100%);z-index:1;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;border-radius:10px!important;font:800 22px var(--tx)!important;color:#3a1430!important;display:grid!important;place-items:center}
+.rItem.wall{width:18%;transform:translate(-50%,-50%)}.rItem.big{width:27%}
+.rItem canvas,.rPet canvas{width:100%!important;height:100%!important;image-rendering:pixelated}
+#roomBody button.rItem.empty{width:12%;border:2px dashed rgba(58,20,48,.55)!important;background:rgba(255,255,255,.45)!important}
+#roomBody button.rItem:not(.empty){outline:2px dashed rgba(58,20,48,.35);outline-offset:-2px}
+button.rItem:focus-visible{outline:3px solid var(--mag)!important}
+.rPet{position:absolute;width:24%;aspect-ratio:1;transform:translate(-50%,-100%);z-index:1;pointer-events:none}
+.rGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:8px 0}
+.rCell,button.rCell{display:flex!important;flex-direction:column;align-items:center;gap:2px;background:#fff;border:3px solid var(--line);border-radius:14px;padding:6px!important;text-align:center;min-height:0}
+.rCell canvas{width:64px;height:64px;image-rendering:pixelated}.rCell b{font-size:.85em;line-height:1.15}.rCell small{color:var(--dim);font-size:.75em}
+.rCell.on,.rCell.owned{border-color:var(--green)}.rCell button{margin-top:4px}
+.roomDoor{margin:12px 0;width:100%}.roomDoor .coinChip{margin-top:6px;justify-self:start;grid-column:2;width:auto}
+.coinLine{font-weight:800;color:#7a5200;background:#ffe9a8;border-radius:10px;padding:6px 10px;margin-top:10px}
+html.dark .rCell{background:var(--card)}html.dark .coinLine{background:#4a3a10;color:#ffe9a8}
 #battle.answered .kb{display:none}
 .set #btnSty{grid-column:2/-1;justify-self:start;justify-content:flex-start;display:flex;flex-wrap:wrap;gap:8px}
 .nw{white-space:nowrap}
@@ -699,6 +720,7 @@ button.sm{font-size:10px;padding:6px 9px;min-height:34px;border-radius:10px}
 </style>
 <section id="prof" class="hide"><div id="profBody"></div></section>
 <section id="compete" class="hide"><div id="cpBody"></div></section>
+<section id="room" class="hide"><div id="roomBody"></div></section>
 <section id="ptFocus" class="hide"><div id="ptBody"></div></section>
 <section id="trFocus" class="hide">
   <h2 data-ic="book" data-px="26">Transcription focus</h2>
@@ -1067,6 +1089,14 @@ header#top{background:var(--bg)}
 :where(html.dark) .ptc.drop{background:#203d53}
 :where(html.dark) .pstep.rev{background:#43341a}
 :where(html.dark) button.ptk:not(.on){background:var(--card)!important}
+:where(html.dark).dark .bubble{background:#314119}
+:where(html.dark) .coinChip{background:#4f421e;color:#f1e3c6}
+:where(html.dark) .rScene.room{background:radial-gradient(circle,#491c2c 1.4px,transparent 1.6px) 0 0/18px 18px,linear-gradient(to bottom,#441a2a 0 60%,#c98a5a 60% 61.5%,#e0a56f 61.5% 100%)}
+:where(html.dark) .rScene.garden{background:linear-gradient(to bottom,#1c384a 0 40%,#1a3546 40% 44%,#284e2a 44% 100%)}
+:where(html.dark) .rScene.garden::before{background:repeating-linear-gradient(90deg,#413219 0 3%,transparent 3% 8%),linear-gradient(transparent 30%,#413219 30% 42%,transparent 42% 70%,#413219 70% 82%,transparent 82%)}
+:where(html.dark) .rItem,:where(html.dark) #roomBody button.rItem{color:#edcae4!important}
+:where(html.dark) .rCell,:where(html.dark) button.rCell{background:var(--card)}
+:where(html.dark) .coinLine{color:#f1e3c6;background:#4f421e}
 :where(html.dark) .sy.o{background:#1a3145}
 :where(html.dark) .sy.p{background:#4f421e}
 :where(html.dark) .sy.c{background:#441a2a}
@@ -3034,6 +3064,132 @@ PG[0][2].splice(1,0,['ptr']);
   return {n:'Polish traps',d:'θ ð, final devoicing, vowel length, weak forms, ŋɡ, w–v, aspiration, dark l and r: the slips Polish speakers make.',ic:'target',best:st[1]?Math.round(100*st[0]/st[1])+'% right':null,attr:{pt:1},go:()=>nav('ptFocus')}}return pi(it)}}
 SECTIONS.push('ptFocus');SCR.ptFocus={tab:'playT',parent:'playT',title:'Polish traps',render:()=>renderPT()};
 PREF.unshift(['pt','trans']);AIC.ptrap='target';
+/* ---------- Blossom's room: furniture and garden items, drawn in code (48×48, same style as Blossom) ---------- */
+const IO='#3a1430';
+const IR=h=>ramp(h);
+function iBox(G,x0,y0,x1,y1,c,light){const R=IR(c);G.rect(x0,y0,x1,y1,R[2]);G.rect(x0,y0,x1,y0+1,light?R[1]:R[1]);G.rect(x0,y0,x0,y1,R[1]);G.rect(x1,y0,x1,y1,R[3]);G.rect(x0,y1,x1,y1,R[4])}
+function iLegs(G,xs,y0,y1,c){xs.forEach(x=>G.rect(x,y0,x+1,y1,IR(c)[4]))}
+function iBook(G,x,y,w,h,c){const R=IR(c);G.rect(x,y,x+w-1,y+h-1,R[2]);G.rect(x,y,x,y+h-1,R[1]);G.rect(x+w-1,y,x+w-1,y+h-1,R[4]);G.rect(x,y+2,x+w-1,y+2,R[0])}
+function iPot(G,cx,y,w,c){const R=IR(c||'#d9825b');for(let j=0;j<7;j++){const hw=Math.round(w-j*.4);G.rect(cx-hw,y+j,cx+hw,y+j,j<2?R[1]:R[2])}G.rect(cx-w-1,y,cx+w+1,y+1,R[3])}
+function iSnow(G,x,y){G.pts('#ffffff',[x,y],[x-1,y],[x+1,y],[x,y-1],[x,y+1])}
+const RITEMS=[
+ /* study corner */
+ {id:'desk',n:'Study desk',th:'study',sl:'floor',p:40,d:G=>{iBox(G,6,26,41,30,'#b07a4a');iLegs(G,[8,38],31,44,'#b07a4a');iBox(G,26,31,39,41,'#9a6638');G.rect(31,35,34,36,'#ffd34d');iBook(G,10,18,10,8,'#e84a5f');G.rect(24,14,25,25,'#8a8a99');G.ell(25,13,4,2.4,'#ffd34d','#fff2b0','#d9a000');G.outline(IO)}},
+ {id:'lamp',n:'Reading lamp',th:'study',sl:'floor',p:15,d:G=>{G.rect(23,20,24,40,'#6c6c80');G.ell(24,42,7,2.6,'#8a8a99','#b0b0c0','#5a5a6c');for(let j=0;j<9;j++)G.rect(24-4-j,10+j,24+4+j,10+j,j<3?'#ffe9a8':'#ffc94d');G.rect(15,19,33,20,'#d9a000');G.outline(IO);G.pts('#fff6c8',[22,11],[23,11],[24,11])}},
+ {id:'shelf',n:'Bookshelf',th:'study',sl:'floor',p:50,big:1,d:G=>{iBox(G,8,4,39,45,'#9a6638');[[8,15],[8,26],[8,37]].forEach(([x,y])=>G.rect(x+2,y,x+29,y+1,IR('#9a6638')[4]));
+   const cols=['#e84a5f','#3d6fe0','#2e9e6a','#ffc94d','#b99cff','#ff8fb8'];[6,17,28].forEach((y,r)=>{let x=11;for(let k=0;k<7;k++){const w=2+(k+r)%3;iBook(G,x,y+(k%2),w,9-(k%2),cols[(k+r)%6]);x+=w+1;if(x>35)break}});G.rect(12,39,36,43,IR('#9a6638')[3]);G.outline(IO)}},
+ {id:'ipaposter',n:'IPA chart poster',th:'study',sl:'wall',p:20,d:G=>{G.rect(8,8,39,39,'#fffaf2');G.rect(8,8,39,11,'#c0306e');for(let y=15;y<=35;y+=5)for(let x=11;x<=36;x+=5)G.rect(x,y,x+2,y+2,(x+y)%3?'#f3c4d8':'#e0679a');G.rect(11,15,13,17,'#3d6fe0');G.outline(IO)}},
+ {id:'roach',n:'Roach book stack',th:'study',sl:'floor',p:15,d:G=>{iBook(G,12,36,24,7,'#3d6fe0');iBook(G,14,29,21,7,'#e84a5f');iBook(G,11,22,24,7,'#2e9e6a');G.rect(16,24,30,24,'#fffaf2');G.ell(30,18,4,3,'#ffc94d','#fff2b0','#d9a000');G.outline(IO)}},
+ {id:'globe',n:'Globe',th:'study',sl:'floor',p:25,d:G=>{G.rect(23,34,24,40,'#b07a4a');G.ell(24,42,8,2.6,'#b07a4a','#d6a070','#7a4f2a');G.ell(24,22,11,11,'#6fb8ff','#cfe9ff','#3d6fe0');G.ell(20,18,4,3,'#5cc879',null,'#2f9a5b');G.ell(28,26,3,4,'#5cc879',null,'#2f9a5b');G.outline(IO)}},
+ {id:'clock',n:'Wall clock',th:'study',sl:'wall',p:20,d:G=>{G.ell(24,24,13,13,'#ff8fb8','#ffc6db','#c0306e');G.ell(24,24,10,10,'#fffaf2');G.rect(24,17,24,24,IO);G.rect(24,24,29,24,IO);[[24,15],[33,24],[24,33],[15,24]].forEach(([x,y])=>G.P(x,y,'#c0306e'));G.outline(IO)}},
+ {id:'board',n:'Chalkboard ə',th:'study',sl:'wall',p:30,d:G=>{G.rect(5,10,42,37,'#b07a4a');G.rect(8,13,39,34,'#2f5a46');[[-1,-2],[0,-2],[1,-2],[2,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-2,1],[2,1],[-1,2],[0,2],[1,2]].forEach(([x,y])=>{G.rect(23+x*2,23+y*2,24+x*2,24+y*2,'#f4f4f4')});G.rect(30,35,34,36,'#ffffff');G.outline(IO)}},
+ /* cosy home */
+ {id:'bed',n:'Cosy bed',th:'cosy',sl:'floor',p:60,big:1,d:G=>{iBox(G,4,14,10,44,'#b07a4a');iBox(G,4,28,43,38,'#b07a4a');G.rect(10,22,43,30,'#ff8fb8');G.rect(10,22,43,23,'#ffc6db');G.rect(10,30,43,31,'#c0306e');G.ell(15,23,5,3,'#fffaf2','#ffffff','#e6dcf0');iLegs(G,[5,41],39,44,'#b07a4a');G.outline(IO)}},
+ {id:'rug',n:'Round rug',th:'cosy',sl:'floor',p:20,d:G=>{G.ell(24,38,20,6,'#ff8fb8','#ffc6db','#e0679a');G.ell(24,38,13,3.8,'#fff0f6');G.ell(24,38,6,1.8,'#ffc94d');G.outline(IO)}},
+ {id:'beanbag',n:'Beanbag',th:'cosy',sl:'floor',p:25,d:G=>{G.ell(24,34,16,11,'#8fc8ff','#cfe9ff','#3d6fe0');G.ell(26,27,9,4,'#6fb8ff','#cfe9ff','#4a90d9');G.outline(IO)}},
+ {id:'plant',n:'Potted plant',th:'cosy',sl:'floor',p:12,d:G=>{iPot(G,24,36,6);bLeaf(G,23,34,9,-1);bLeaf(G,25,32,9,1);bLeaf(G,24,30,8,-1);G.ell(24,22,4,6,LEAFC[1],LEAFC[0],LEAFC[2]);G.outline(IO)}},
+ {id:'lights',n:'Fairy lights',th:'cosy',sl:'wall',p:18,d:G=>{for(let x=4;x<=43;x++){const y=Math.round(14+Math.sin((x-4)/39*Math.PI)*8);G.P(x,y,'#5a5a6c')}const cs=['#ffd34d','#ff8fb8','#8fc8ff','#9be6a0'];for(let k=0;k<8;k++){const x=6+k*5,y=Math.round(14+Math.sin((x-4)/39*Math.PI)*8)+2;G.ell(x,y,1.6,2,cs[k%4],'#ffffff',null)}G.outline(IO)}},
+ {id:'cushion',n:'Heart cushion',th:'cosy',sl:'floor',p:10,d:G=>{G.ell(19,32,7,7,'#ff6f91','#ffb3c9','#c0306e');G.ell(29,32,7,7,'#ff6f91','#ffb3c9','#c0306e');for(let j=0;j<10;j++)G.rect(13+j,36+j,35-j,36+j,j<2?'#ff6f91':'#e84a5f');G.outline(IO)}},
+ {id:'frame',n:'Blossom photo',th:'cosy',sl:'wall',p:15,d:G=>{G.rect(10,10,37,37,'#ffc94d');G.rect(13,13,34,34,'#cfe9ff');G.rect(13,28,34,34,'#9be6a0');G.ell(23.5,27,6,5.5,'#ffbfa8','#ffe0d4','#e8957a');G.rect(23,19,24,21,LEAFC[2]);bMini(G,24,18);G.pts('#2a1428',[21,26],[26,26]);G.outline(IO)}},
+ {id:'window',n:'Window',th:'cosy',sl:'wall',p:25,d:G=>{G.rect(8,8,39,39,'#fffaf2');G.rect(11,11,36,36,'#bfe6ff');G.rect(11,30,36,36,'#cfe9ff');G.rect(23,11,24,36,'#fffaf2');G.rect(11,23,36,24,'#fffaf2');G.ell(17,17,3,2,'#ffffff');G.rect(6,38,41,41,'#ff8fb8');G.outline(IO)}},
+ /* Polish touches */
+ {id:'pierogi',n:'Plate of pierogi',th:'polish',sl:'floor',p:12,d:G=>{G.rect(22,30,25,42,'#b07a4a');G.ell(24,43,7,2.4,'#b07a4a','#d6a070','#7a4f2a');G.ell(24,29,14,4,'#ffffff','#ffffff','#d0d6e0');[[17,26],[24,25],[31,26]].forEach(([x,y])=>{G.ell(x,y,4.5,3,'#ffe6b0','#fff6d8','#e0b070');for(let k=-3;k<=3;k+=2)G.P(x+k,y-3,'#e0b070')});G.outline(IO)}},
+ {id:'wycinanki',n:'Wycinanki paper-cut',th:'polish',sl:'wall',p:22,d:G=>{G.ell(24,24,16,16,'#2e9e6a');G.ell(24,24,12,12,'#ffc94d');G.ell(24,24,8,8,'#e84a5f');G.ell(24,24,4,4,'#3d6fe0');for(let a=0;a<8;a++){const t=a*Math.PI/4;G.ell(24+Math.cos(t)*14,24+Math.sin(t)*14,2.2,2.2,'#ff8fb8')}G.outline(IO)}},
+ {id:'krakow',n:'Kraków poster',th:'polish',sl:'wall',p:22,d:G=>{G.rect(9,6,38,41,'#ffd9a8');G.rect(9,6,38,20,'#ffb067');G.ell(30,13,3,3,'#fff2b0');G.rect(12,26,35,38,'#e8c79a');G.rect(14,21,18,26,'#c0563a');G.rect(26,18,30,26,'#c0563a');G.rect(19,23,25,26,'#e8c79a');G.rect(15,19,17,21,'#2e9e6a');G.rect(27,15,29,18,'#2e9e6a');G.rect(9,38,38,41,'#6fb8ff');G.outline(IO)}},
+ {id:'kilim',n:'Folk kilim rug',th:'polish',sl:'floor',p:25,d:G=>{G.rect(4,34,43,43,'#e84a5f');for(let x=6;x<42;x+=6){G.rect(x,36,x+2,41,'#ffc94d');G.P(x+1,38,'#2e9e6a');G.P(x+1,39,'#2e9e6a')}G.rect(4,34,43,34,'#ffd34d');G.rect(4,43,43,43,'#ffd34d');G.outline(IO)}},
+ {id:'paczki',n:'Box of pączki',th:'polish',sl:'floor',p:12,d:G=>{iBox(G,9,30,38,42,'#ff8fb8');G.rect(9,30,38,31,'#ffc6db');[[15,27],[24,26],[33,27]].forEach(([x,y])=>{G.ell(x,y,5,4,'#d98a3e','#f0b070','#a8642a');G.ell(x,y-2,4,1.6,'#fff6f0')});G.outline(IO)}},
+ {id:'amber',n:'Amber lamp',th:'polish',sl:'floor',p:20,d:G=>{G.rect(22,34,25,42,'#6c4a2a');G.ell(24,43,7,2.4,'#6c4a2a','#8a6a4a','#4a3020');G.ell(24,24,9,11,'#ffb020','#ffe08a','#c87800');G.ell(21,20,2.5,3.5,'#fff2b0');G.outline(IO)}},
+ /* seasonal (only in the shop in their months; once bought, yours to keep) */
+ {id:'xmastree',n:'Christmas tree',th:'season',sl:'floor',p:30,big:1,m:[11,12,1],d:G=>{G.rect(22,38,25,44,'#8a5a2b');for(let k=0;k<3;k++){const top=6+k*10;for(let j=0;j<12;j++)G.rect(24-2-j*.9-k*2,top+j,24+2+j*.9+k*2,top+j,j%4===0?LEAFC[0]:LEAFC[1+(j%2)])}bSpark(G,24,5,'#ffd34d');[[18,20,'#e84a5f'],[29,24,'#3d6fe0'],[21,32,'#ffd34d'],[31,34,'#e84a5f'],[16,36,'#ff8fb8']].forEach(([x,y,c])=>G.ell(x,y,1.6,1.6,c,'#ffffff',null));G.outline(IO)}},
+ {id:'snowman',n:'Snowman',th:'season',sl:'garden',p:20,m:[12,1,2],d:G=>{G.ell(24,36,10,8,'#ffffff','#ffffff','#cfd6e6');G.ell(24,22,7,6.5,'#ffffff','#ffffff','#cfd6e6');G.rect(19,13,29,15,IO);G.rect(21,8,27,13,IO);G.pts(IO,[22,21],[26,21]);G.rect(24,23,27,24,'#ff9a3c');G.rect(17,27,31,28,'#e84a5f');G.outline(IO)}},
+ {id:'eggs',n:'Easter egg basket',th:'season',sl:'floor',p:15,m:[3,4],d:G=>{[['#ff8fb8',17],['#8fc8ff',24],['#ffd34d',31]].forEach(([c,x])=>G.ell(x,28,4,5.5,c,'#ffffff',IR(c)[4]));for(let j=0;j<10;j++)G.rect(10+j*.5,32+j,38-j*.5,32+j,j%2?'#c08a50':'#d6a070');G.outline(IO)}},
+ {id:'fan',n:'Summer fan',th:'season',sl:'floor',p:15,m:[6,7,8],d:G=>{G.rect(23,30,24,41,'#8a8a99');G.ell(24,43,7,2.4,'#8a8a99','#b0b0c0','#5a5a6c');G.ell(24,20,11,11,'#cfe9ff','#ffffff','#8fc8ff');for(let a=0;a<3;a++){const t=a*2.1;G.ell(24+Math.cos(t)*5,20+Math.sin(t)*5,3.6,2.2,'#6fb8ff')}G.ell(24,20,2,2,'#3d6fe0');G.outline(IO)}},
+ {id:'pumpkin',n:'Pumpkin',th:'season',sl:'garden',p:15,m:[10,11],d:G=>{G.ell(17,32,7,9,'#ff9a3c','#ffc078','#d9661a');G.ell(31,32,7,9,'#ff9a3c','#ffc078','#d9661a');G.ell(24,32,8,10,'#ffa94d','#ffd09a','#e0721e');G.rect(23,19,25,23,'#5a8a3a');G.outline(IO)}},
+ {id:'valheart',n:'Valentine heart',th:'season',sl:'wall',p:12,m:[2],d:G=>{G.ell(18,20,8,8,'#ff4f86','#ffb3cb','#c0306e');G.ell(30,20,8,8,'#ff4f86','#ffb3cb','#c0306e');for(let j=0;j<14;j++)G.rect(10+j,24+j,38-j,24+j,'#ff4f86');G.ell(16,17,2,2,'#ffffff');G.outline(IO)}},
+ /* garden */
+ {id:'flowerbed',n:'Flower bed',th:'garden',sl:'garden',p:10,d:G=>{G.ell(24,40,17,5,'#8a5a3a','#a8744a','#6a4028');[[12,34],[19,31],[26,33],[33,31],[38,35]].forEach(([x,y],k)=>{G.rect(x,y,x,y+5,LEAFC[2]);bMini(G,x,y,k%2?['#ffd34d','#fff2b0','#e8a800']:undefined)});G.outline(IO)}},
+ {id:'tulips',n:'Tulips',th:'garden',sl:'garden',p:10,d:G=>{[[16,'#e84a5f'],[24,'#ffd34d'],[32,'#ff8fb8']].forEach(([x,c])=>{G.rect(x,26,x,42,LEAFC[2]);bLeaf(G,x,38,5,x<24?-1:1);for(let j=0;j<6;j++)G.rect(x-3+(j>3?1:0),20+j,x+3-(j>3?1:0),20+j,c);G.pts('#ffffff',[x-2,21])});G.outline(IO)}},
+ {id:'appletree',n:'Apple tree',th:'garden',sl:'garden',p:45,big:1,d:G=>{G.rect(21,28,26,44,'#8a5a2b');G.rect(21,28,22,44,'#a87a45');G.ell(24,18,17,14,LEAFC[1],LEAFC[0],LEAFC[2]);[[16,14],[30,12],[22,22],[33,21],[14,23]].forEach(([x,y])=>G.ell(x,y,2,2,'#e84a5f','#ffb3c9','#a8203a'));G.outline(IO)}},
+ {id:'bench',n:'Garden bench',th:'garden',sl:'garden',p:30,d:G=>{iBox(G,6,22,41,27,'#b07a4a');iBox(G,6,31,41,34,'#b07a4a');iLegs(G,[8,38],35,43,'#7a4f2a');iLegs(G,[8,38],28,30,'#7a4f2a');G.outline(IO)}},
+ {id:'pond',n:'Little pond',th:'garden',sl:'garden',p:35,d:G=>{G.ell(24,36,19,7,'#8a8a99','#b0b0c0','#5a5a6c');G.ell(24,36,16,5,'#6fb8ff','#cfe9ff','#3d6fe0');G.ell(17,35,3.5,1.6,'#5cc879');bMini(G,31,34,['#ffffff','#ffffff','#e6dcf0']);G.outline(IO)}},
+ {id:'birdhouse',n:'Birdhouse',th:'garden',sl:'garden',p:20,d:G=>{G.rect(23,28,24,44,'#8a5a2b');iBox(G,15,14,32,28,'#ffc94d');for(let j=0;j<7;j++)G.rect(13+j,8+j,34-j,8+j,'#e84a5f');G.ell(23.5,20,2.6,2.6,IO);G.outline(IO)}},
+ {id:'gnome',n:'Garden gnome',th:'garden',sl:'garden',p:15,d:G=>{G.ell(24,38,8,6,'#3d6fe0','#8fc8ff','#2a4fa8');G.ell(24,28,6,5,'#ffcbb0','#ffe0d4','#e8957a');G.rect(19,30,29,36,'#ffffff');for(let j=0;j<11;j++)G.rect(24-Math.round(j*.55),12+j,24+Math.round(j*.55),12+j,'#e84a5f');G.pts(IO,[22,27],[26,27]);G.outline(IO)}},
+ {id:'mushroom',n:'Mushroom',th:'garden',sl:'garden',p:8,d:G=>{G.rect(21,30,27,42,'#fff0e0');G.ell(24,28,12,8,'#e84a5f','#ff8fa0','#a8203a');[[18,25],[27,23],[31,28]].forEach(([x,y])=>G.ell(x,y,1.8,1.6,'#ffffff'));G.outline(IO)}},
+ {id:'lantern',n:'Garden lantern',th:'garden',sl:'garden',p:18,d:G=>{G.rect(23,30,24,44,'#5a5a6c');iBox(G,17,14,30,29,'#5a5a6c');G.rect(19,16,28,27,'#ffd34d');G.rect(20,17,22,22,'#fff6c8');for(let j=0;j<5;j++)G.rect(16+j,9+j,31-j,9+j,'#3a3a4a');G.outline(IO)}}
+];
+const RTHEMES=[['study','Study corner'],['cosy','Cosy home'],['polish','Polish touches'],['season','Seasonal'],['garden','Garden']];
+const ICACHE={};
+function itemCanvas(id){const it=RITEMS.find(x=>x.id===id);const c=document.createElement('canvas');c.width=BN;c.height=BN;c.className='spr';if(!it)return c;
+ if(!ICACHE[id]){const G=grid();try{it.d(G)}catch(e){}const s=document.createElement('canvas');s.width=BN;s.height=BN;const x=s.getContext('2d');G.g.forEach((v,i)=>{if(v&&v.length===7){x.fillStyle=v;x.fillRect(i%BN,Math.floor(i/BN),1,1)}});ICACHE[id]=s}
+ c.getContext('2d').drawImage(ICACHE[id],0,0);return c}
+/* ---------- Blossom's room and garden: coins, shop, decorating ---------- */
+const RSLOTS={room:{wall:[[17,31],[50,25],[83,31]],floor:[[11,86],[31,96],[71,96],[90,86]],pet:[51,90]},
+ garden:{garden:[[12,70],[34,72],[66,72],[88,70],[20,97],[80,97]],pet:[50,93]}};
+S.coins=S.coins!=null?S.coins:Math.min(150,Math.floor((S.xp||0)/4));S.inv=S.inv||[];
+S.room=S.room||{wall:[null,null,null],floor:[null,null,null,null]};S.garden=S.garden||{garden:[null,null,null,null,null,null]};
+const RM={view:'room',edit:false,shop:null,pick:null,visit:null};
+const itemOf=id=>RITEMS.find(x=>x.id===id);
+const inSeason=it=>!it.m||it.m.includes(new Date().getMonth()+1);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+/* coins: 1 per right answer, 5 more for a round without losing a heart */
+{const a0=answer;answer=function(ok,given){const was=B&&!B.lock;const r=a0(ok,given);try{if(was&&ok&&B&&!B.exam&&B.kind!=='duel'){S.coins=(S.coins||0)+1;B.coinGain=(B.coinGain||0)+1;save()}}catch(e){}return r}}
+{const f0=finish;finish=function(how){const b=B;let bonus=0;try{if(b&&!b.exam&&!b.speed&&b.kind!=='duel'&&b.kind!=='learn'&&how==='win'&&b.hp>=(b.maxhp||5)&&(b.n||0)>=5){bonus=5;S.coins=(S.coins||0)+5}}catch(e){}
+  const r=f0(how);try{const g=(b&&b.coinGain||0)+bonus;if(g&&$('#resBody'))$('#resBody').insertAdjacentHTML('beforeend',`<p class="coinLine">+${g} coins${bonus?' (including +5 for a perfect round)':''} · ${S.coins} in total. Spend them in Blossom’s room on Home.</p>`);save()}catch(e){}return r}}
+function coinChip(n){const s=document.createElement('span');s.className='coinChip';{const v=n!=null?n:S.coins;s.textContent=v+(v===1?' coin':' coins')};return s}
+/* one room or garden scene; layout is your own, or a friend's when visiting */
+function roomScene(kind,lay,petInfo,editable){const sc=document.createElement('div');sc.className='rScene '+kind;sc.setAttribute('role','img');
+ const S2=RSLOTS[kind];const parts=[];Object.entries(S2).forEach(([sl,pos])=>{if(sl==='pet')return;pos.forEach((p,i)=>parts.push({sl,i,p,id:(lay[sl]||[])[i]}))});
+ const pc=petInfo?blossomCanvas(petInfo):petCanvas({mood:'happy'});const pw=document.createElement('div');pw.className='rPet';pw.style.left=S2.pet[0]+'%';pw.style.top=S2.pet[1]+'%';pw.appendChild(pc);
+ const all=[...parts.map(x=>({...x,y:x.p[1]})),{pet:1,y:S2.pet[1]}].sort((a,b)=>a.y-b.y);
+ const names=[];all.forEach(x=>{if(x.pet){sc.appendChild(pw);return}const it=x.id&&itemOf(x.id);if(!it&&!editable)return;
+  const el=document.createElement(editable?'button':'div');if(editable){el.type='button';el.setAttribute('aria-label',it?`${it.n}: change or remove`:`Empty ${x.sl==='wall'?'wall':x.sl==='floor'?'floor':'garden'} spot: add something`)}
+  el.className=(editable?'alt ':'')+'rItem '+x.sl+(it&&it.big?' big':'')+(it?'':' empty');el.style.left=x.p[0]+'%';el.style.top=x.p[1]+'%';if(it){el.appendChild(itemCanvas(it.id));names.push(it.n)}else el.textContent='+';
+  if(editable)el.onclick=()=>{RM.pick={kind,sl:x.sl,i:x.i};renderRoom()};sc.appendChild(el)});
+ sc.setAttribute('aria-label',(kind==='room'?'Room':'Garden')+(names.length?' with '+names.join(', '):', empty'));return sc}
+function placeItem(kind,sl,i,id){const lay=kind==='room'?S.room:S.garden;Object.keys(lay).forEach(k=>lay[k]=lay[k].map(v=>v===id?null:v));lay[sl][i]=id;save()}
+function renderRoom(){const box=$('#roomBody');if(!box)return;box.innerHTML='';
+ if(RM.visit)return roomVisitUI(box);
+ const top=document.createElement('div');top.className='rTop';const seg=document.createElement('div');seg.className='seg';
+ [['room','Room'],['garden','Garden']].forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className=RM.view===k?'':'alt';b.textContent=n;b.setAttribute('aria-pressed',RM.view===k);b.onclick=()=>{RM.view=k;RM.pick=null;renderRoom()};seg.appendChild(b)});
+ top.append(seg,coinChip());box.appendChild(top);
+ const lay=RM.view==='room'?S.room:S.garden;box.appendChild(roomScene(RM.view,lay,null,RM.edit));
+ const r=document.createElement('div');r.className='row';r.style.cssText='gap:8px;margin:10px 0';
+ const eb=document.createElement('button');eb.type='button';eb.className=RM.edit?'':'alt';eb.textContent=RM.edit?'Done decorating':'Decorate';eb.onclick=()=>{RM.edit=!RM.edit;RM.pick=null;renderRoom()};
+ const sb=document.createElement('button');sb.type='button';sb.className='alt';sb.textContent='Shop';sb.onclick=()=>{RM.shop=RM.shop||(RM.view==='garden'?'garden':'study');RM.pick=null;renderRoom();setTimeout(()=>{const s=$('#rShop');s&&s.scrollIntoView({behavior:'smooth',block:'start'})},50)};r.append(eb,sb);box.appendChild(r);
+ if(RM.edit&&!RM.pick)box.appendChild(Object.assign(document.createElement('p'),{className:'figcap',textContent:'Tap a + spot to put something there, or tap an item to swap or remove it.'}));
+ if(RM.pick)box.appendChild(pickerUI());
+ if(!S.inv.length&&!RM.shop)box.appendChild(Object.assign(document.createElement('p'),{className:'figcap',textContent:'Your room is empty. Earn coins with right answers (1 each, +5 for a perfect round) and buy furniture in the shop.'}));
+ if(RM.shop)box.appendChild(shopUI())}
+function pickerUI(){const {kind,sl,i}=RM.pick;const lay=kind==='room'?S.room:S.garden;const cur=lay[sl][i];const w=document.createElement('div');w.className='cpCard rPick';
+ w.innerHTML=`<h3>${sl==='wall'?'Wall spot':sl==='floor'?'Floor spot':'Garden spot'}</h3>`;const own=S.inv.map(itemOf).filter(it=>it&&it.sl===sl);
+ const g=document.createElement('div');g.className='rGrid';own.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='rCell'+(it.id===cur?' on':'');b.appendChild(itemCanvas(it.id));b.appendChild(Object.assign(document.createElement('small'),{textContent:it.n}));b.onclick=()=>{placeItem(kind,sl,i,it.id);RM.pick=null;renderRoom()};g.appendChild(b)});
+ if(own.length)w.appendChild(g);else w.appendChild(Object.assign(document.createElement('p'),{className:'figcap',textContent:`You don’t own anything for this spot yet. Find ${sl==='wall'?'posters, clocks and windows':sl==='floor'?'furniture':'garden things'} in the shop.`}));
+ const r=document.createElement('div');r.className='row';r.style.gap='8px';
+ if(cur){const x=document.createElement('button');x.type='button';x.className='alt sm';x.textContent='Remove';x.onclick=()=>{lay[sl][i]=null;save();RM.pick=null;renderRoom()};r.appendChild(x)}
+ const sh=document.createElement('button');sh.type='button';sh.className='alt sm';sh.textContent='Shop';sh.onclick=()=>{RM.shop=sl==='garden'?'garden':'study';RM.pick=null;renderRoom()};
+ const c=document.createElement('button');c.type='button';c.className='alt sm';c.textContent='Cancel';c.onclick=()=>{RM.pick=null;renderRoom()};r.append(sh,c);w.appendChild(r);return w}
+function shopUI(){const w=document.createElement('div');w.className='cpCard';w.id='rShop';const h=document.createElement('div');h.className='rTop';h.innerHTML='<h3 style="margin:0">Shop</h3>';h.appendChild(coinChip());w.appendChild(h);
+ const seg=document.createElement('div');seg.className='cpChips';seg.style.margin='8px 0';RTHEMES.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className=RM.shop===k?'sm':'alt sm';b.textContent=n;b.onclick=()=>{RM.shop=k;renderRoom()};seg.appendChild(b)});w.appendChild(seg);
+ const list=RITEMS.filter(it=>it.th===RM.shop&&(inSeason(it)||S.inv.includes(it.id)));
+ if(RM.shop==='season'){const off=RITEMS.filter(it=>it.th==='season'&&!inSeason(it)&&!S.inv.includes(it.id));if(off.length)w.appendChild(Object.assign(document.createElement('p'),{className:'figcap',textContent:'Seasonal items come and go: '+off.map(it=>`${it.n} (${it.m.map(m=>MONTHS[m-1].slice(0,3)).join(', ')})`).join(' · ')}))}
+ const g=document.createElement('div');g.className='rGrid';list.forEach(it=>{const own=S.inv.includes(it.id);const c=document.createElement('div');c.className='rCell shop'+(own?' owned':'');
+  c.appendChild(itemCanvas(it.id));c.appendChild(Object.assign(document.createElement('b'),{textContent:it.n}));c.appendChild(Object.assign(document.createElement('small'),{textContent:it.sl==='wall'?'wall':it.sl==='floor'?'floor':'garden'}));
+  const b=document.createElement('button');b.type='button';b.className=own?'alt sm':'sm';b.textContent=own?'Owned ✓':`${it.p} coins`;b.disabled=own;
+  b.onclick=()=>{if((S.coins||0)<it.p){CMP_MSG(`You need ${it.p-(S.coins||0)} more coins. Answer a few more questions!`);return}S.coins-=it.p;S.inv.push(it.id);
+   const kind=it.sl==='garden'?'garden':'room',lay=kind==='room'?S.room:S.garden,free=lay[it.sl].indexOf(null);if(free>=0)lay[it.sl][free]=it.id;save();try{sfx.ok()}catch(e){}
+   RM.view=kind;CMP_MSG(free>=0?`${it.n} is in your ${kind} now.`:`${it.n} bought. Your ${it.sl} spots are full: decorate to swap it in.`)};c.appendChild(b);g.appendChild(c)});
+ w.appendChild(g);const cl=document.createElement('button');cl.type='button';cl.className='alt sm';cl.textContent='Close shop';cl.onclick=()=>{RM.shop=null;renderRoom()};w.appendChild(cl);return w}
+function CMP_MSG(t){renderRoom();const box=$('#roomBody');const m=document.createElement('p');m.className='cpMsg';m.setAttribute('role','status');m.textContent=t;box.insertBefore(m,box.firstChild)}
+/* someone else's room (website): read-only */
+function roomVisitUI(box){const v=RM.visit;const b=document.createElement('button');b.type='button';b.className='alt sm';b.textContent='◂ Back';b.onclick=()=>{RM.visit=null;if(v.back)v.back();else renderRoom()};box.appendChild(b);
+ box.appendChild(Object.assign(document.createElement('h2'),{textContent:v.name+'’s room'}));const lay=v.room||{};
+ const pi={stage:stageOf(+(v.pet&&v.pet.xp)||0),skin:v.pet&&v.pet.skin,outfit:(v.pet&&v.pet.outfit)||{},mood:'happy'};
+ box.appendChild(roomScene('room',lay.r||{},pi,false));box.appendChild(roomScene('garden',lay.g||{},pi,false));if(v.extra)v.extra(box)}
+SECTIONS.push('room');SCR.room={tab:'home',parent:'home',title:'Blossom’s room',render:()=>renderRoom()};
+/* doors to the room: on Home, and in the Me tab */
+{const rh=refresh;refresh=function(){const r=rh.apply(this,arguments);try{const home=$('#home');if(home&&!home.querySelector('[data-room]')){const b=document.createElement('button');b.type='button';b.className='game feat roomDoor';b.dataset.room='1';
+  b.innerHTML='<h3>Blossom’s room</h3><p>Decorate a room and a garden with coins from right answers.</p>';b.querySelector('h3').prepend(icon('house',24));b.appendChild(coinChip());b.onclick=()=>{RM.visit=null;nav('room')};
+  const anchor=home.querySelector('.petbox');const host=anchor&&anchor.closest('.device,.tama,.lcdwrap')||anchor;(host&&host.parentElement?host.parentElement:home).insertBefore(b,(host&&host.nextSibling)||null)}else{const c=home&&home.querySelector('[data-room] .coinChip');if(c)c.textContent=S.coins+(S.coins===1?' coin':' coins')}}catch(e){}return r}}
 /* ---------- Compete: class groups, duels, weekly league ----------
    Only on the website version, where site.js sets window.SCHWA_SB (a Supabase client).
    In Claude, nothing here runs. */
@@ -3054,7 +3210,7 @@ const cpErr=e=>{const m=(e&&(e.message||e.error_description||e.msg))||String(e||
  if(/already registered/i.test(m))return 'That email already has an account. Sign in instead.';
  if(/Password should be/i.test(m))return 'The password needs at least 6 characters.';
  return m.replace(/^ERR: /,'')};
-const petOf=()=>({xp:+S.xp||0,skin:S.skin,outfit:S.outfit||{},name:S.name||'',streak:(S.daily&&S.daily.n)||0});
+const petOf=()=>({xp:+S.xp||0,skin:S.skin,outfit:S.outfit||{},name:S.name||'',streak:(S.daily&&S.daily.n)||0,room:{r:S.room||{},g:S.garden||{}}});
 const cpPet=(p,mood)=>{const c=blossomCanvas({stage:stageOf(+(p&&p.xp)||0),skin:p&&p.skin!==undefined?p.skin:S.skin,outfit:(p&&p.outfit)||{},mood:mood||'happy'});c.className='spr cpPet';return c};
 
 if(CMP.sb){
@@ -3471,6 +3627,44 @@ if(CMP.sb){
  /* load friend requests once signed in, for the badge */
  {const go=cpGateOff;cpGateOff=function(){go();socLoad().catch(()=>{})}}
 }
+/* ---------- website only: visit friends' rooms, one free gift a day ---------- */
+const GIFTABLE=['plant','cushion','frame','lamp','roach','ipaposter','clock','rug','lights','pierogi','paczki','amber','flowerbed','tulips','birdhouse','gnome','mushroom','lantern'];
+const warsawDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Warsaw'});
+SOC.sent=null;SOC.visit=null;SOC.giftFor=null;
+const giftErr=e=>{const m=cpErr(e);return /send_gift|claim_gifts|gifts|schema cache|does not exist/i.test(m)&&!/already|friends|yourself|can.t be sent/i.test(m)?'Gifts aren’t switched on yet. The admin needs to run the gifts update in Supabase.':m};
+async function giftsLoadSent(){try{const {data,error}=await CMP.sb.from('gifts').select('to_id,item,day').eq('from_id',socMe()).eq('day',warsawDay());SOC.sent=!error&&data&&data[0]||null}catch(e){SOC.sent=null}}
+let giftT=0;
+async function claimGifts(){if(!CMP.user||!CMP.sb||Date.now()-giftT<30000)return[];giftT=Date.now();
+ try{const {data,error}=await CMP.sb.rpc('claim_gifts');if(error||!data||!data.length)return[];const news=[];
+  for(const g of data){const it=itemOf(g.item);if(!it)continue;const p=SOC.all[g.from_id];const who=p?socName(p):'A friend';
+   if(S.inv.includes(it.id)){S.coins=(S.coins||0)+it.p;news.push(`${who} sent you ${it.n}. You already had one, so you got ${it.p} coins instead.`)}
+   else{S.inv.push(it.id);const kind=it.sl==='garden'?'garden':'room',lay=kind==='room'?S.room:S.garden,fr=lay[it.sl].indexOf(null);if(fr>=0)lay[it.sl][fr]=it.id;news.push(`${who} sent you ${it.n}! It’s in your ${kind}${fr>=0?'':' shop list (owned): decorate to put it out'}.`)}}
+  if(news.length){S.giftNews=news.concat(S.giftNews||[]).slice(0,5);save()}return news}catch(e){return[]}}
+/* claim when the profile loads and when the room opens */
+{const f0=socLoad;socLoad=async function(){const r=await f0.apply(this,arguments);await giftsLoadSent();const n=await claimGifts();if(n.length)CMP.msg=n.join(' ');return r}}
+{const f0=renderRoom;renderRoom=function(){const r=f0.apply(this,arguments);try{
+  if(typeof CMP!=='undefined'&&CMP.user&&!RM.visit){const box=$('#roomBody');
+   if(S.giftNews&&S.giftNews.length&&box){const m=document.createElement('div');m.className='cpMsg giftNews';m.setAttribute('role','status');S.giftNews.forEach(t=>m.appendChild(Object.assign(document.createElement('p'),{textContent:t})));
+    const ok=document.createElement('button');ok.type='button';ok.className='alt sm';ok.textContent='Thanks!';ok.onclick=()=>{S.giftNews=[];save();renderRoom()};m.appendChild(ok);box.insertBefore(m,box.firstChild)}
+   claimGifts().then(n=>{if(n.length&&$('#room')&&!$('#room').classList.contains('hide'))renderRoom()});
+   if(typeof cpPushSoon==='function')cpPushSoon()}}catch(e){}return r}}
+/* a friend's profile: visit their room, send today's gift */
+function giftUI(id){const p=SOC.all[id];const w=cpEl('div','cpCard giftCard');w.appendChild(cpEl('h3',null,'Today’s gift'));
+ if(SOC.sent){const to=SOC.all[SOC.sent.to_id];const it=itemOf(SOC.sent.item);w.appendChild(cpEl('p','figcap',esc(`You sent ${it?it.n:'a gift'} to ${to?socName(to):'a friend'} today. You can send one gift a day, and the next one is free from midnight (Polish time).`)));return w}
+ w.appendChild(cpEl('p','figcap',esc(`Send ${socName(p)} one free thing for their room. You can send one gift a day, to one friend.`)));
+ if(SOC.giftFor!==id){w.appendChild(cpBtn('Choose a gift','sm',()=>{SOC.giftFor=id;renderProf()}));return w}
+ const g=cpEl('div','rGrid');GIFTABLE.map(itemOf).filter(Boolean).forEach(it=>{const b=document.createElement('button');b.type='button';b.className='alt rCell';b.appendChild(itemCanvas(it.id));b.appendChild(Object.assign(document.createElement('small'),{textContent:it.n}));b.setAttribute('aria-label','Send '+it.n);
+  b.onclick=()=>confirmBox(`Send ${it.n}?`,`${socName(p)} will find it in Blossom’s room. This is your one gift for today.`,()=>giftSend(id,it));g.appendChild(b)});
+ w.appendChild(g);w.appendChild(cpBtn('Cancel','alt sm',()=>{SOC.giftFor=null;renderProf()}));return w}
+async function giftSend(id,it){if(SOC.busy)return;SOC.busy=true;try{const {error}=await CMP.sb.rpc('send_gift',{p_to:id,p_item:it.id});if(error)throw error;CMP.msg=`Sent! ${socName(SOC.all[id])} will find ${it.n} in their room.`;SOC.giftFor=null;await giftsLoadSent()}catch(e){CMP.msg=giftErr(e)}finally{SOC.busy=false}renderProf()}
+{const f0=socPersonUI;socPersonUI=function(box,id){const p=SOC.all[id];const fr=id!==socMe()&&socRel(id)==='friend';
+ if(fr&&SOC.visit===id){RM.visit={name:socName(p),room:(p.pet&&p.pet.room)||{},pet:p.pet||{},back:()=>{SOC.visit=null;RM.visit=null;renderProf();window.scrollTo(0,0)},extra:b=>b.appendChild(giftUI(id))};roomVisitUI(box);RM.visit=null;return}
+ const r=f0.apply(this,arguments);
+ if(fr){const card=cpEl('div','cpCard');card.appendChild(cpEl('h3',null,esc(socName(p))+'’s room'));const row=cpEl('div','row');row.style.gap='8px';
+  row.appendChild(cpBtn('Visit room','sm',()=>{SOC.visit=id;renderProf();window.scrollTo(0,0)}));card.appendChild(row);
+  const after=box.querySelector('.socPerson');after&&after.after?after.after(card):box.appendChild(card);card.after(giftUI(id))}
+ return r}}
+{const f0=renderProf;renderProf=async function(){if(!SOC.pview){SOC.visit=null;SOC.giftFor=null}return f0.apply(this,arguments)}}
 
 
 /* ---------- extra renderers ---------- */
