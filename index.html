@@ -1706,7 +1706,7 @@ const RENDER={
    if(ok&&!B.exam)B.score+=Math.round(10*(1-dist/.17));answer(ok,`(${x.toFixed(2)}, ${y.toFixed(2)})`)}},
  pick(q,el){const sel=new Set();el.innerHTML=`<div class="chips">${q.o.map((o,i)=>`<button class="chip" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="row"><button id="pgo">Check</button></div>`;
   el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(B.lock)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('sel')});
-  $('#pgo').onclick=()=>{if(B.lock)return;const ok=sel.size===q.a.length&&q.a.every(i=>sel.has(i));if(!B.exam)el.querySelectorAll('.chip').forEach(b=>{const i=+b.dataset.i;if(q.a.includes(i))b.classList.add('ok');else if(sel.has(i))b.classList.add('no')});answer(ok,[...sel].map(i=>q.o[i]).join(', '))}},
+  $('#pgo').onclick=()=>{if(B.lock)return;const ok=sel.size===q.a.length&&q.a.every(i=>sel.has(i));if(!B.exam)el.querySelectorAll('.chip').forEach(b=>{const i=+b.dataset.i;if(q.a.includes(i))b.classList.add('ok');else if(sel.has(i))b.classList.add('no')});answer(ok,[...sel].sort((x,y)=>x-y).map(i=>q.o[i]).join(', '))}},
  order(q,el){const sh=shuf(q.items);let seq=[];const draw=()=>{el.innerHTML=`<div class="seq" id="seq">${seq.length?seq.map(s=>`<span class="chip sel">${ipa(s)}</span>`).join('<span>→</span>'):'<span style="color:var(--dim)">Tap the items in order…</span>'}</div><div class="chips">${sh.map((s,i)=>`<button class="chip${seq.includes(s)?' used':''}" data-i="${i}" ${seq.includes(s)?'disabled':''}>${ipa(s)}</button>`).join('')}</div><div class="row"><button class="alt" id="oun">Undo</button></div>`;
    el.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{if(B.lock)return;seq.push(sh[+b.dataset.i]);if(seq.length===q.items.length){draw();const ok=seq.every((s,i)=>s===q.items[i]);answer(ok,seq.join(' → '))}else draw()});
    $('#oun').onclick=()=>{if(B.lock)return;seq.pop();draw()}};draw()},
@@ -2742,20 +2742,23 @@ document.querySelectorAll('[data-lseg]').forEach(b=>b.onclick=()=>{lSeg(b.datase
    Only on the website version, where site.js sets window.SCHWA_SB (a Supabase client).
    In Claude, nothing here runs. */
 const CMP={sb:window.SCHWA_SB||null,user:null,prof:null,groups:[],g:null,view:'duels',data:{},busy:false,msg:'',newOpen:false,nd:{topic:'all',target:''},detail:null};
-const isoWeek=(d=new Date())=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(t.getDay()+6)%7;t.setDate(t.getDate()-day+3);const y=t.getFullYear(),f=new Date(y,0,4);
- const w=1+Math.round(((t-f)/864e5-3+((f.getDay()+6)%7))/7);return y+'-W'+String(w).padStart(2,'0')};
+/* weeks follow Polish time (Europe/Warsaw), whatever time zone the phone is in */
+const isoWeek=(d=new Date())=>{d=new Date(d);let y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();
+ try{const P=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);y=+P.find(x=>x.type==='year').value;m=+P.find(x=>x.type==='month').value;dd=+P.find(x=>x.type==='day').value}catch(e){}
+ const t=new Date(Date.UTC(y,m-1,dd));const day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);const Y=t.getUTCFullYear(),f=new Date(Date.UTC(Y,0,4));
+ const w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);return Y+'-W'+String(w).padStart(2,'0')};
 const lastWeek=()=>isoWeek(new Date(Date.now()-7*864e5));
 const fmtMs=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const ordinal=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
-const rankRes=L=>L.slice().sort((a,b)=>b.correct/b.total-a.correct/a.total||b.correct-a.correct||a.ms-b.ms);
+const rankRes=L=>L.slice().sort((a,b)=>(a.dnf?1:0)-(b.dnf?1:0)||b.correct/b.total-a.correct/a.total||b.correct-a.correct||a.ms-b.ms);
 const cpErr=e=>{const m=(e&&(e.message||e.error_description||e.msg))||String(e||'Something went wrong');
  if(/Failed to fetch|NetworkError|network/i.test(m))return 'No connection. Check your internet and try again.';
  if(/Invalid login/i.test(m))return 'Wrong email or password.';
  if(/already registered/i.test(m))return 'That email already has an account. Sign in instead.';
  if(/Password should be/i.test(m))return 'The password needs at least 6 characters.';
  return m.replace(/^ERR: /,'')};
-const petOf=()=>({xp:+S.xp||0,skin:S.skin,outfit:S.outfit||{},name:S.name||'',streak:(S.daily&&S.daily.n)||0,tro:S.cpTro||{}});
+const petOf=()=>({xp:+S.xp||0,skin:S.skin,outfit:S.outfit||{},name:S.name||'',streak:(S.daily&&S.daily.n)||0});
 const cpPet=(p,mood)=>{const c=blossomCanvas({stage:stageOf(+(p&&p.xp)||0),skin:p&&p.skin!==undefined?p.skin:S.skin,outfit:(p&&p.outfit)||{},mood:mood||'happy'});c.className='spr cpPet';return c};
 
 if(CMP.sb){
@@ -2763,12 +2766,13 @@ if(CMP.sb){
  SECTIONS.push('compete');
  SCR.compete={tab:'playT',parent:'playT',title:'Compete',render:()=>cpOpen()};
  /* weekly points: XP you earn on Normal or Hard, counted per calendar week (Monday to Sunday) */
- {const a0=answer;answer=function(ok,given){const x0=S.xp;const r=a0(ok,given);try{const g=S.xp-x0;if(g>0&&S.diff!=='easy'&&CMP.user){cpWkFix();S.cpWk.pts+=g;save();cpPushSoon()}}catch(e){}return r}}
+ {const a0=answer;answer=function(ok,given){const x0=S.xp,sp=B&&B.speed,du=B&&B.kind==='duel';if(du&&B.cpAns&&B.q)B.cpAns[B.q._i]=Array.isArray(given)?given.join(', '):String(given==null?'':given);const r=a0(ok,given);try{const g=S.xp-x0;if(g>0&&!sp&&!du&&S.diff!=='easy'&&CMP.user){cpWkFix();S.cpWk.pts+=g;S.cpWk.unsent=(S.cpWk.unsent||0)+g;save();cpPushSoon()}}catch(e){}return r}}
  let pushT=0;
  var cpPushSoon=()=>{clearTimeout(pushT);pushT=setTimeout(cpPush,4000)};
- var cpPush=async()=>{if(!CMP.user)return;try{const w=cpWkFix();
-   await CMP.sb.from('weekly').upsert({user_id:CMP.user.id,week:w,pts:S.cpWk.pts,updated_at:new Date().toISOString()},{onConflict:'user_id,week'});
-   if(CMP.prof){const pet=petOf();if(JSON.stringify(pet)!==JSON.stringify(CMP.prof.pet)){CMP.prof.pet=pet;await CMP.sb.from('profiles').update({pet,updated_at:new Date().toISOString()}).eq('id',CMP.user.id)}}}catch(e){}};
+ var cpPush=async()=>{if(!CMP.user||!CMP.prof)return;try{cpWkFix();let n=0;
+   while((S.cpWk.unsent||0)>0&&n++<10){const g=Math.min(40,S.cpWk.unsent);const {data,error}=await CMP.sb.rpc('add_points',{p_gain:g});if(error)throw error;S.cpWk.unsent-=g;if(data){S.cpWk.pts=data.pts;S.cpWk.id=data.week}save()}
+   const pet=petOf();if(JSON.stringify(pet)!==JSON.stringify(CMP.prof.pet)){CMP.prof.pet=pet;await CMP.sb.rpc('set_pet',{p_pet:pet})}}catch(e){}};
+ addEventListener('online',()=>{cpPush();cpRetry()});
  /* remember an invite link (?join=CODE) until signed in */
  try{const j=new URLSearchParams(location.search).get('join');if(j){localStorage.setItem('schwa_join',j.toUpperCase().replace(/[^A-Z0-9]/g,''));history.replaceState(history.state,'',location.pathname)}}catch(e){}
  /* Play tab: a card at the top */
@@ -2784,16 +2788,15 @@ if(CMP.sb){
  /* the whole site waits behind the sign-in screen */
  cpGateBox().innerHTML='<p class="figcap" style="text-align:center">Loading…</p>';
  (async()=>{try{const {data}=await CMP.sb.auth.getSession();CMP.user=data&&data.session?data.session.user:null}catch(e){}if(!CMP.recover)cpGateCheck()})();
- /* duels: playing one */
+ /* duels: playing one. The phone only collects your answers; the database marks them and times you. */
  {const f0=finish;finish=function(how){if(!B||B.kind!=='duel')return f0(how);clearInterval(TICK);const b=B;B=null;$('#timer').textContent='';PETMOOD=null;
-   const ms=Math.min(Date.now()-b.cpT0,3600000),correct=b.done,total=b.total,d=b.cpDuel;
-   b.log.filter(l=>!l.ok).forEach(l=>{if(!S.mistakes.some(m=>m.id===l.q.id))S.mistakes.push(l.q)});if(S.mistakes.length>80)S.mistakes.splice(0,S.mistakes.length-80);feed(4);save();
-   $('#resSpr').innerHTML='';$('#resSpr').appendChild(petCanvas({mood:correct/total>=.5?'happy':'sad'}));$('#resT').textContent='Duel finished';
-   $('#resBody').innerHTML=`<div class="grade">${correct}/${total}</div><p>Time ${fmtMs(ms)}. <span id="cpPost">Sending your score…</span></p>`+b.log.filter(l=>!l.ok).map(l=>`<div class="wrong"><p>${ipa(l.q.q)}</p><p class="ans">${ipa(answerText(l.q))}</p>${l.given!==''?whyHTML(l.q,l.given):'<p class="figcap">Not answered.</p>'}<p style="color:var(--dim)">${ipa(l.q.x||'')}</p></div>`).join('');
-   sfx[correct/total>=.5?'win':'lose']();
-   $('#resAgain').textContent='See the duel';$('#resAgain').onclick=()=>{overlay('res',0);CMP.view='duels';leave()};$('#resMap').onclick=()=>{overlay('res',0);leave()};
+   const d=b.cpDuel,ans=d.qs.map((q,i)=>b.cpAns[i]!=null?b.cpAns[i]:'');S.cpPend={id:d.id,uid:CMP.user.id,ans,title:d.title};save();
+   $('#resSpr').innerHTML='';$('#resSpr').appendChild(petCanvas({mood:'ok'}));$('#resT').textContent='Duel finished';
+   $('#resBody').innerHTML='<p id="cpPost">Marking your answers…</p>';
+   $('#resAgain').textContent='See the duel';$('#resAgain').onclick=()=>{overlay('res',0);CMP.view='duels';CMP.detail=d.id;leave()};$('#resMap').onclick=()=>{overlay('res',0);leave()};
    overlay('res',1);refreshMeters();drawPet();
-   cpSubmit(d,{correct,total,ms}).then(id=>{const p=$('#cpPost');if(p)p.textContent='Score sent ✓';if(id)CMP.detail=id}).catch(e=>{const p=$('#cpPost');if(p)p.textContent='Couldn’t send it yet: '+cpErr(e)+' It will retry when you open Compete.'})}}
+   cpSend().then(r=>{if(r)cpShowResult(r,ans)}).catch(e=>{const p=$('#cpPost');if(p)p.textContent='Couldn’t send your answers yet: '+cpErr(e)+' Schwa will try again as soon as you’re back online (it must arrive within 30 minutes of starting).'})}}
+
 }
 /* weekly count belongs to one account and one week; the server copy wins if it is higher (another device) */
 function cpWkFix(){const w=isoWeek(),u=CMP.user&&CMP.user.id;if(!S.cpWk||S.cpWk.id!==w||S.cpWk.uid!==u)S.cpWk={id:w,uid:u,pts:0};return w}
@@ -2805,36 +2808,63 @@ async function cpLoadMe(){const {data,error}=await CMP.sb.from('profiles').selec
   if(!CMP.groups.some(g=>g.code===CMP.g))CMP.g=(CMP.groups.find(g=>g.code===S.cpG)||CMP.groups[0]||{}).code||null}}
 async function cpLoadGroup(){const g=CMP.g;if(!g)return;const D={};
  const {data:mem,error:e1}=await CMP.sb.from('members').select('user_id,joined_at').eq('group_code',g);if(e1)throw e1;const ids=(mem||[]).map(x=>x.user_id);
- const [pr,wk,du]=await Promise.all([CMP.sb.from('profiles').select('id,nick,real_name,pet').in('id',ids),CMP.sb.from('weekly').select('user_id,week,pts').in('user_id',ids).in('week',[isoWeek(),lastWeek()]),
+ const [pr,wk,du]=await Promise.all([CMP.sb.from('profiles').select('id,nick,real_name,pet').in('id',ids),CMP.sb.from('weekly').select('user_id,week,pts').in('user_id',ids),
   CMP.sb.from('duels').select('id,group_code,created_by,target,title,created_at').eq('group_code',g).order('created_at',{ascending:false}).limit(40)]);
  if(pr.error)throw pr.error;D.people={};(pr.data||[]).forEach(p=>D.people[p.id]=p);D.ids=ids.filter(i=>D.people[i]);
- D.week={};D.last={};(wk.data||[]).forEach(r=>{(r.week===isoWeek()?D.week:D.last)[r.user_id]=r.pts});cpWkFix();D.week[CMP.user.id]=Math.max(D.week[CMP.user.id]||0,S.cpWk.pts);
- D.duels=du.data||[];D.res={};
- if(D.duels.length){const {data:rs}=await CMP.sb.from('duel_results').select('*').in('duel_id',D.duels.map(d=>d.id));(rs||[]).forEach(r=>(D.res[r.duel_id]=D.res[r.duel_id]||[]).push(r))}
+ const cw=isoWeek(),lw=lastWeek();D.week={};D.last={};D.tro={};const byW={};
+ (wk.data||[]).forEach(r=>{if(!D.people[r.user_id])return;if(r.week===cw)D.week[r.user_id]=r.pts;else if(r.week<cw)(byW[r.week]=byW[r.week]||[]).push(r);if(r.week===lw)D.last[r.user_id]=r.pts});
+ /* trophies: top 3 of every finished week, from the database's own totals */
+ Object.values(byW).forEach(L=>{L=L.filter(r=>r.pts>0).sort((a,b)=>b.pts-a.pts);let rk=0,prev=null;L.forEach((r,i)=>{if(r.pts!==prev){rk=i+1;prev=r.pts}if(rk<=3)(D.tro[r.user_id]=D.tro[r.user_id]||[0,0,0])[rk-1]++})});
+ cpWkFix();if(S.cpWk.id===cw)D.week[CMP.user.id]=Math.max(D.week[CMP.user.id]||0,S.cpWk.pts);
+ D.duels=du.data||[];D.res={};D.starts={};
+ if(D.duels.length){const ids2=D.duels.map(d=>d.id);const [rs,st]=await Promise.all([CMP.sb.from('duel_results').select('*').in('duel_id',ids2),CMP.sb.from('duel_starts').select('*').in('duel_id',ids2)]);
+  (rs.data||[]).forEach(r=>(D.res[r.duel_id]=D.res[r.duel_id]||[]).push(r));(st.data||[]).forEach(r=>(D.starts[r.duel_id]=D.starts[r.duel_id]||{})[r.user_id]=r.started_at)}
  CMP.data=D;cpTrophies()}
-/* last week's top 3 earn a trophy (counted once per week) */
-function cpTrophies(){const D=CMP.data,lw=lastWeek();const L=Object.entries(D.last).filter(([u,p])=>p>0).sort((a,b)=>b[1]-a[1]);const i=L.findIndex(([u])=>u===CMP.user.id);
- S.cpTro=S.cpTro||{};if(i>=0&&i<3&&!S.cpTro[lw]){S.cpTro[lw]=i+1;save();CMP.msg=`Last week you came ${ordinal(i+1)} in ${cpGroup().name}! Trophy added to your card.`;cpPush()}}
+/* tell you once if you made last week's top 3 */
+function cpTrophies(){const D=CMP.data,lw=lastWeek();const L=Object.entries(D.last).filter(([u,p])=>p>0).sort((a,b)=>b[1]-a[1]);let rk=0,prev=null,mine=0;L.forEach(([u,p],i)=>{if(p!==prev){rk=i+1;prev=p}if(u===CMP.user.id)mine=rk});
+ const k=lw+'|'+CMP.g;S.cpTroSeen=S.cpTroSeen||{};if(mine&&mine<=3&&!S.cpTroSeen[k]){S.cpTroSeen[k]=1;save();CMP.msg=`Last week you came ${ordinal(mine)} in ${cpGroup().name}! A trophy is on your card.`}}
 const cpGroup=()=>CMP.groups.find(g=>g.code===CMP.g)||{name:'',code:''};
 const cpNick=id=>{const p=CMP.data.people&&CMP.data.people[id];return p?p.nick:'someone'};
 const cpReal=id=>{const p=CMP.data.people&&CMP.data.people[id];return (p&&p.real_name)||''};
 const cpNameH=id=>`${esc(cpNick(id))}${cpReal(id)?`<small>${esc(cpReal(id))}</small>`:''}`;
-function cpWaiting(){const D=CMP.data;if(!CMP.user||!D.duels)return[];return D.duels.filter(d=>d.created_by!==CMP.user.id&&(!d.target||d.target===CMP.user.id)&&!(D.res[d.id]||[]).some(r=>r.user_id===CMP.user.id))}
-function cpRecord(id){let w=0,p=0;(CMP.data.duels||[]).forEach(d=>{const L=rankRes(CMP.data.res[d.id]||[]);if(L.length<2||!L.some(r=>r.user_id===id))return;p++;if(L[0].user_id===id)w++});return {w,p}}
-async function cpSubmit(d,r){let id=d.id;const sb=CMP.sb;
- if(!id){const {data,error}=await sb.from('duels').insert({group_code:d.group,target:d.target||null,title:d.title,qs:d.qs}).select('id').single();if(error)throw error;id=data.id}
- const {error}=await sb.from('duel_results').insert({duel_id:id,correct:r.correct,total:r.total,ms:r.ms});
- if(error&&!/duplicate/i.test(error.message||''))throw error;S.cpStarted=null;save();cpPush();return id}
-/* a duel you opened but left without handing in counts as 0 (so nobody can peek and retry) */
-async function cpSettle(){const st=S.cpStarted;if(!st||!st.id)return;const mine=(CMP.data.res[st.id]||[]).some(r=>r.user_id===CMP.user.id);
- if(!mine){try{await cpSubmit({id:st.id},{correct:0,total:st.total,ms:3600000});CMP.msg='A duel you left early counted as 0.'}catch(e){}}else{S.cpStarted=null;save()}}
+/* results of a duel, plus anyone who started it over 30 minutes ago and never handed in (they count as 0) */
+function cpResOf(id){const D=CMP.data;const L=(D.res[id]||[]).slice();const st=D.starts&&D.starts[id]||{};
+ Object.entries(st).forEach(([u,t])=>{if(!L.some(r=>r.user_id===u)&&Date.now()-new Date(t)>30*6e4)L.push({user_id:u,correct:0,total:1,ms:1800000,dnf:true})});return L}
+const cpStarted=id=>{const st=CMP.data.starts&&CMP.data.starts[id];return st&&st[CMP.user.id]};
+function cpWaiting(){const D=CMP.data;if(!CMP.user||!D.duels)return[];return D.duels.filter(d=>(!d.target||d.target===CMP.user.id||d.created_by===CMP.user.id)&&!cpResOf(d.id).some(r=>r.user_id===CMP.user.id)&&!(S.cpPend&&S.cpPend.id===d.id))}
+function cpRecord(id){let w=0,p=0;(CMP.data.duels||[]).forEach(d=>{const L=rankRes(cpResOf(d.id));if(L.length<2||!L.some(r=>r.user_id===id))return;p++;if(L[0].user_id===id)w++});return {w,p}}
+/* send the saved answers of the last duel; used after a duel and again when the connection comes back */
+async function cpSend(){const p=S.cpPend;if(!p||!CMP.user||p.uid!==CMP.user.id)return null;
+ const {data,error}=await CMP.sb.rpc('submit_duel',{p_id:p.id,p_answers:p.ans});if(error){if(/gone|Start the duel/i.test(error.message||'')){S.cpPend=null;save()}throw error}
+ S.cpPend=null;save();cpPush();return data}
+async function cpRetry(){if(!S.cpPend||!CMP.user)return;const t=S.cpPend.title||'a duel';try{const r=await cpSend();if(r)CMP.msg=`Your answers to “${t}” arrived and were marked: ${r.correct}/${r.total}.`}catch(e){}}
+const cpGivenOk=(k,g)=>!!k&&g!==''&&g!=null&&(k.m==='ipa'?(k.acc||[]).some(a=>eqT(a,g)):(k.acc||[]).includes(g));
+function cpShowResult(r,ans){const full=r.full||[],keys=r.keys||[];const okN=r.correct,tot=r.total;
+ $('#resSpr').innerHTML='';$('#resSpr').appendChild(petCanvas({mood:okN/tot>=.5?'happy':'sad'}));sfx[okN/tot>=.5?'win':'lose']();
+ const wrong=full.map((q,i)=>({q,g:ans?ans[i]:'',k:keys[i]})).filter(x=>!cpGivenOk(x.k,x.g));
+ wrong.forEach(x=>{if(x.q&&!S.mistakes.some(m=>m.id===x.q.id))S.mistakes.push(x.q)});if(S.mistakes.length>80)S.mistakes.splice(0,S.mistakes.length-80);feed(4);save();
+ $('#resBody').innerHTML=`<div class="grade">${okN}/${tot}</div><p>Time ${fmtMs(r.ms)}${r.late?' (more than 30 minutes, so it counts as 0)':''}. Marked by the server ✓</p>`+wrong.map(x=>`<div class="wrong"><p>${ipa(x.q.q||'')}</p><p class="ans">${ipa(answerText(x.q))}</p>${x.g?`<p class="figcap">You answered: ${ipa(x.g)}</p>`:'<p class="figcap">Not answered.</p>'}<p style="color:var(--dim)">${ipa(x.q.x||'')}</p></div>`).join('')}
 function cpTopics(){return [['all','Everything'],...ZONES.map(z=>[z.id,z.name]),...((D.handouts||[]).length?[['hand','Handout words '+D.handouts.map(h=>h.s).join(' ')]]:[])]}
-function cpMake(topic){R=Math.random;let qs;
- if(topic==='hand'){const T=trS(),h0=T.hand;T.hand=1;const ss=D.handouts.map(h=>h.s),kinds=['word','fill','which','pick'];qs=[];for(let i=0;i<10;i++){try{qs.push(trQ(ss[i%ss.length],kinds[i%4]))}catch(e){qs.push(trQ(ss[i%ss.length],'fill'))}}T.hand=h0}
- else{const z=ZONES.find(x=>x.id===topic);qs=build(z?z.mix:ZONES.flatMap(x=>x.mix),10)}
- return JSON.parse(JSON.stringify(shuf(qs)))}
-function cpPlay(d){R=Math.random;if(d.id){S.cpStarted={id:d.id,total:d.qs.length};save()}
- start({kind:'duel',exam:1,title:'Duel · '+d.title,qs:JSON.parse(JSON.stringify(d.qs)),cpDuel:d,again:()=>nav('compete')});if(B)B.cpT0=Date.now()}
+const CP_T=new Set(['mc','tf','typ','map','pick','order','sort','desc','cell']);
+function cpKey(q){switch(q.t){
+ case'mc':return{m:'eq',acc:[q.a]};case'tf':return{m:'eq',acc:[q.a?'True':'False']};case'typ':return{m:'ipa',acc:[].concat(q.a)};
+ case'map':{const p=(D.parts||[]).find(x=>x.id===q.a);return p?{m:'eq',acc:[p.en]}:null}
+ case'pick':return{m:'eq',acc:[q.a.slice().sort((x,y)=>x-y).map(i=>q.o[i]).join(', ')]};
+ case'order':return{m:'eq',acc:[q.items.join(' → ')]};
+ case'sort':return{m:'eq',acc:[q.bins.map((b,i)=>b+': '+q.items.filter(it=>it[1]===i).map(it=>it[0]).join(', ')).join(' | ')]};
+ case'desc':{const ps=[q.a.p,...(q.palt||[])],ms=[q.a.m,...(q.malt||[])];const L=[];ps.forEach(p=>ms.forEach(m=>L.push(`${q.a.v} ${p} ${m}`)));return{m:'eq',acc:L}}
+ case'cell':return{m:'eq',acc:ccWhere(q.v).flatMap(p=>p.side===-1?[p.k+'|-1',p.k+'|0',p.k+'|1']:[p.k+'|'+p.side])};}return null}
+function cpPublic(q,i){const o=JSON.parse(JSON.stringify(q));['a','x','palt','malt','alts','ans','why','hint','full'].forEach(k=>delete o[k]);o.id='duel'+i;o._i=i;
+ if(q.t==='typ'||q.t==='pick')o.a=[];if(q.t==='desc')o.a={v:'',p:'',m:''};if(q.t==='order')o.items=shuf(q.items.slice());if(q.t==='sort')o.items=q.items.map(it=>[it[0],-1]);return o}
+function cpMake(topic){R=Math.random;const out=[];let tries=0;
+ while(out.length<10&&tries++<12){let qs;
+  if(topic==='hand'){const T=trS(),h0=T.hand;T.hand=1;const ss=D.handouts.map(h=>h.s),kinds=['word','fill','which','pick'];qs=[];for(let i=0;i<10;i++){try{qs.push(trQ(ss[(i+tries)%ss.length],kinds[(i+tries)%4]))}catch(e){}}T.hand=h0}
+  else{const z=ZONES.find(x=>x.id===topic);qs=build(z?z.mix:ZONES.flatMap(x=>x.mix),10)}
+  qs.forEach(q=>{if(out.length<10&&q&&CP_T.has(q.t)&&!out.some(o=>o.q===q.q&&JSON.stringify(o.o)===JSON.stringify(q.o))&&cpKey(q))out.push(JSON.parse(JSON.stringify(q)))})}
+ if(out.length<5)throw new Error('Not enough questions for that topic.');
+ const full=shuf(out);return{full,keys:full.map(cpKey),pub:full.map(cpPublic)}}
+async function cpCreate(d){const m=cpMake(d.topic);const {data:id,error}=await CMP.sb.rpc('create_duel',{p_group:d.group,p_target:d.target||null,p_title:d.title,p_qs:m.pub,p_full:m.full,p_keys:m.keys});if(error)throw error;return id}
+function cpPlay(d){R=Math.random;start({kind:'duel',exam:1,title:'Duel · '+d.title,qs:JSON.parse(JSON.stringify(d.qs)),cpDuel:d,again:()=>nav('compete')});if(B)B.cpAns={}}
 /* questions in a duel come from another player's device: only plain, known-shape data may be shown */
 const CP_TXT=new Set(['items','bins','id','q','x','a','o','say','hint','h','why','w','note','ans','v','sym','given','lbl','label','title']);
 function cpSafeQs(qs){if(!Array.isArray(qs)||!qs.length||qs.length>30)return false;
@@ -2843,13 +2873,14 @@ function cpSafeQs(qs){if(!Array.isArray(qs)||!qs.length||qs.length>30)return fal
   if(Array.isArray(v))return v.length<200&&v.every(x=>ok(x,key,depth+1));
   if(typeof v==='object'){const ks=Object.keys(v);return ks.length<80&&ks.every(k=>/^[A-Za-z0-9_|. -]{1,40}$/.test(k)&&ok(v[k],k,depth+1))}return false};
  return qs.every(q=>q&&typeof q==='object'&&typeof q.t==='string'&&Object.prototype.hasOwnProperty.call(RENDER,q.t)&&(q.o===undefined||Array.isArray(q.o))&&(q.items===undefined||Array.isArray(q.items))&&(q.bins===undefined||Array.isArray(q.bins))&&ok(q,'',0))}
-async function cpPlayExisting(du){if(CMP.busy)return;CMP.busy=true;try{const {data,error}=await CMP.sb.from('duels').select('qs').eq('id',du.id).single();if(error)throw error;
-  if(!cpSafeQs(data.qs))throw new Error('This duel has broken questions, so it can’t be played. Ask for a new one.');cpPlay({id:du.id,title:du.title,qs:data.qs})}catch(e){CMP.msg=cpErr(e);cpRender()}finally{CMP.busy=false}}
+async function cpPlayExisting(du){if(CMP.busy)return;CMP.busy=true;try{const {data,error}=await CMP.sb.rpc('start_duel',{p_id:du.id});if(error)throw error;
+  const qs=data&&data.qs;if(!cpSafeQs(qs))throw new Error('This duel has broken questions, so it can’t be played. Ask for a new one.');
+  qs.forEach((q,i)=>{if(q._i==null)q._i=i});cpPlay({id:du.id,title:du.title,qs})}catch(e){CMP.msg=cpErr(e);if(CUR!=='compete')nav('compete');else cpRender()}finally{CMP.busy=false}}
 
 /* ---------- screens ---------- */
 async function cpOpen(){show('compete');if(!CMP.user){cpGateCheck();return}
  cpRender(true);try{await cpLoadMe();if(CMP.prof&&!CMP.groups.length){const j=localStorage.getItem('schwa_join');if(j){localStorage.removeItem('schwa_join');await cpJoin(j,true)}}
-  if(CMP.g){await cpLoadGroup();await cpSettle()}}catch(e){CMP.msg=cpErr(e)}cpRender()}
+  await cpRetry();if(CMP.g)await cpLoadGroup()}catch(e){CMP.msg=cpErr(e)}cpRender()}
 function cpEl(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
 function cpBtn(txt,cls,fn){const b=cpEl('button',cls);b.type='button';b.textContent=txt;b.onclick=fn;return b}
 function cpRender(loading){const box=$('#cpBody');if(!box)return;box.innerHTML='';
@@ -2873,7 +2904,7 @@ function cpRender(loading){const box=$('#cpBody');if(!box)return;box.innerHTML='
 function cpFoot(box){const f=cpEl('div','cpFoot');f.appendChild(cpEl('p','figcap',`Signed in as <b>${esc(CMP.prof.nick)}</b> (${esc(CMP.prof.real_name||'')}) · ${esc(CMP.user.email||'')}${CMP.admin?' · admin':''}`));
  const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Edit profile','alt sm',()=>{CMP.view='profile';cpRender()}),cpBtn('Refresh','alt sm',()=>cpOpen()),cpBtn('Sign out','alt sm',()=>confirmBox('Sign out?','Your progress stays in your account. You’ll need to sign in again to use Schwa.',cpSignOut)));f.appendChild(r);
  box.appendChild(f)}
-async function cpSignOut(){try{await CMP.sb.auth.signOut()}catch(e){}try{localStorage.removeItem('schwa_ok')}catch(e){}location.reload()}
+async function cpSignOut(){try{save();await pushCloud()}catch(e){}try{await CMP.sb.auth.signOut()}catch(e){}try{['schwa1','schwa_bak','schwa_ok','schwa_owner'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}
 /* ---------- sign-in screen in front of the whole site ---------- */
 function cpGateBox(){let g=$('#gate');if(!g){g=cpEl('div','gate');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','Sign in to Schwa');document.body.appendChild(g)}
  document.documentElement.classList.add('gating');g.innerHTML='<div class="gateIn"><div class="gateTop"></div><div class="gateBody"></div></div>';
@@ -2882,7 +2913,7 @@ function cpGateBox(){let g=$('#gate');if(!g){g=cpEl('div','gate');g.id='gate';g.
 function cpGateOff(){const g=$('#gate');if(g)g.remove();document.documentElement.classList.remove('gating');try{refresh()}catch(e){}}
 async function cpGateCheck(){if(!CMP.user){cpAuthUI(cpGateBox());return}
  try{await cpLoadMe()}catch(e){if(localStorage.getItem('schwa_ok')===CMP.user.id){cpGateOff();return}
-  const b=cpGateBox();b.appendChild(cpEl('p','cpErr',esc(cpErr(e))));const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Try again','',()=>{cpGateBox().innerHTML='<p class="figcap">Loading…</p>';cpGateCheck()}),cpBtn('Sign out','alt',cpSignOut));b.appendChild(r);return}
+  const b=cpGateBox();b.appendChild(cpEl('p','cpErr',esc(cpErr(e))));const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Try again','',()=>{cpGateBox().innerHTML='<p class="figcap">Loading…</p>';cpGateCheck()}),cpBtn('Practise offline','alt',()=>{CMP.offline=true;cpGateOff()}),cpBtn('Sign out','alt',cpSignOut));b.appendChild(r);return}
  if(!CMP.prof||!CMP.prof.real_name){cpFinishUI(cpGateBox());return}
  try{localStorage.setItem('schwa_ok',CMP.user.id)}catch(e){}cpGateOff();cpPush()}
 function cpFld(lbl,type,val,ph){const l=cpEl('label','cpField');l.innerHTML=`<span>${esc(lbl)}</span>`;const i=cpEl('input');i.type=type;i.value=val||'';if(ph)i.placeholder=ph;i.autocomplete=type==='password'?'current-password':type==='email'?'email':'off';l.appendChild(i);return [l,i]}
@@ -2893,7 +2924,7 @@ function cpAuthUI(box){box.innerHTML='';CMP.amode=CMP.amode||(localStorage.getIt
  const okEmail=()=>{if(!/^\S+@\S+\.\S+$/.test(em.value.trim())){out.textContent='Type your email address.';return false}if(pw.value.length<6){out.textContent='The password needs at least 6 characters.';return false}return true};
  if(CMP.amode==='in'){pw.autocomplete='current-password';
   const go=cpBtn('Sign in','',async()=>{out.textContent='';if(!okEmail())return;go.disabled=true;try{const r=await CMP.sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});if(r.error)throw r.error;location.reload()}catch(x){out.textContent=cpErr(x);go.disabled=false}});
-  const fg=cpBtn('Forgot password?','linkb',async()=>{const e=em.value.trim();if(!e){out.textContent='Type your email first, then tap this again.';return}try{const {error}=await CMP.sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error)throw error;out.textContent='Check your email for a link to set a new password.'}catch(x){out.textContent=cpErr(x)}});
+  const fg=cpBtn('Forgot password?','linkb',()=>{out.textContent='Ask the admin to set a new password for you, then sign in with it and change it on your Profile tab.'});
   pw.onkeydown=e=>{if(e.key==='Enter')go.click()};card.append(l1,l2,go,fg,out);box.appendChild(card);
   box.appendChild(cpEl('p','figcap','New here? Tap Create account. You need an invite code from the admin.'));return}
  pw.autocomplete='new-password';
@@ -2929,14 +2960,14 @@ function cpNickUI(box){box.appendChild(cpEl('h2',null,'Edit profile'));box.appen
  if(!CMP.admin){const f=cpEl('div','cpFoot');box.appendChild(f);const k=cpBtn('I have the admin key','linkb',()=>{k.remove();const [l,i]=cpFld('Admin key','text','');const o=cpEl('p','cpErr');f.append(l,cpBtn('Become admin','alt sm',async()=>{try{const {error}=await CMP.sb.rpc('claim_admin',{p_code:i.value});if(error)throw error;CMP.admin=true;CMP.view='admin';CMP.msg='You’re the admin now.';cpRender()}catch(x){o.textContent=cpErr(x)}}),o)});f.appendChild(k)}}
 async function cpJoin(code,quiet){const {data,error}=await CMP.sb.rpc('join_group',{p_code:code});if(error)throw error;CMP.g=data.code;S.cpG=data.code;save();await cpLoadMe();if(!quiet)CMP.msg='You joined '+data.name+'.';CMP.view='duels'}
 function cpGroupUI(box,first){box.appendChild(cpEl('h2',null,first?'Join your class group':'Join or make a group'));
- const c1=cpEl('div','cpCard');c1.appendChild(cpEl('h3',null,'Join with a code'));c1.appendChild(cpEl('p','figcap','Ask whoever made the group for its code, or open their invite link.'));
- const [l1,code]=cpFld('Group code','text','','e.g. BA3');code.autocapitalize='characters';const o1=cpEl('p','cpErr');
- c1.append(l1,cpBtn('Join','',async()=>{try{await cpJoin(code.value);cpOpen()}catch(x){o1.textContent=cpErr(x)}}),o1);
- const c2=cpEl('div','cpCard');c2.appendChild(cpEl('h3',null,'Make a new group'));c2.appendChild(cpEl('p','figcap','Then share the code or invite link with your class.'));
- const [l2,nm]=cpFld('Group name','text','','e.g. BA 3 Fonetyka');const [l3,cd]=cpFld('Code (3–12 letters or numbers)','text','','e.g. BA3FON');cd.autocapitalize='characters';const o2=cpEl('p','cpErr');
- nm.oninput=()=>{if(!cd.dataset.t)cd.value=nm.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)};cd.oninput=()=>{cd.dataset.t=1;cd.value=cd.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12)};
- c2.append(l2,l3,cpBtn('Make group','',async()=>{const n=nm.value.trim(),c=cd.value.trim();if(n.length<2){o2.textContent='Give the group a name.';return}if(!/^[A-Z0-9]{3,12}$/.test(c)){o2.textContent='The code needs 3 to 12 letters or numbers.';return}
-  try{const {error}=await CMP.sb.rpc('create_group',{p_code:c,p_name:n});if(error)throw error;CMP.g=c;S.cpG=c;save();CMP.msg='Group made. Share the code '+c+' with your class.';CMP.view='people';cpOpen()}catch(x){o2.textContent=cpErr(x)}}),o2);
+ const c1=cpEl('div','cpCard');c1.appendChild(cpEl('h3',null,'Join with a code'));c1.appendChild(cpEl('p','figcap','Ask whoever made the group for its join code, or open their group link.'));
+ const [l1,code]=cpFld('Join code','text',localStorage.getItem('schwa_join')||'','8 letters and numbers');code.autocapitalize='characters';const o1=cpEl('p','cpErr');
+ c1.append(l1,cpBtn('Join','',async()=>{try{await cpJoin(code.value);localStorage.removeItem('schwa_join');cpOpen()}catch(x){o1.textContent=cpErr(x)}}),o1);
+ const c2=cpEl('div','cpCard');c2.appendChild(cpEl('h3',null,'Make a new group'));c2.appendChild(cpEl('p','figcap','You get a join code to share with your class.'));
+ const [l2,nm]=cpFld('Group name','text','','e.g. BA 3 Fonetyka');nm.maxLength=40;const o2=cpEl('p','cpErr');
+ c2.append(l2,cpBtn('Make group','',async()=>{const n=nm.value.trim();if(n.length<2){o2.textContent='Give the group a name.';return}
+  const c=(n.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7)||'G')+cpCodeGen().slice(0,4);
+  try{const {error}=await CMP.sb.rpc('create_group',{p_code:c,p_name:n});if(error)throw error;CMP.g=c;S.cpG=c;save();CMP.msg='Group made. Share its join code with your class (Players tab).';CMP.view='people';cpOpen()}catch(x){o2.textContent=cpErr(x)}}),o2);
  box.append(c1,c2);if(!first)box.appendChild(cpBtn('Back','alt',()=>{CMP.view='duels';cpRender()}))}
 function cpDuelsUI(box){const D=CMP.data;
  if(CMP.detail){const d=(D.duels||[]).find(x=>x.id===CMP.detail);if(d)return cpDetailUI(box,d);CMP.detail=null}
@@ -2945,8 +2976,8 @@ function cpDuelsUI(box){const D=CMP.data;
  else{nb.appendChild(cpEl('h3',null,'New duel'));nb.appendChild(cpEl('p','cpLbl','Topic'));const t=cpEl('div','cpChips');cpTopics().forEach(([k,n])=>t.appendChild(cpBtn(n,CMP.nd.topic===k?'sm':'alt sm',()=>{CMP.nd.topic=k;cpRender()})));nb.appendChild(t);
   nb.appendChild(cpEl('p','cpLbl','Who'));const w=cpEl('div','cpChips');w.appendChild(cpBtn('Whole group',!CMP.nd.target?'sm':'alt sm',()=>{CMP.nd.target='';cpRender()}));
   (D.ids||[]).filter(i=>i!==CMP.user.id).forEach(i=>w.appendChild(cpBtn(cpNick(i),CMP.nd.target===i?'sm':'alt sm',()=>{CMP.nd.target=i;cpRender()})));nb.appendChild(w);
-  const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Play first ▸','',()=>{const tp=cpTopics().find(x=>x[0]===CMP.nd.topic)||cpTopics()[0];let qs;try{qs=cpMake(tp[0])}catch(e){CMP.msg='Couldn’t make questions for that topic.';cpRender();return}CMP.newOpen=false;cpPlay({group:CMP.g,target:CMP.nd.target,title:tp[1].slice(0,60),qs})}),cpBtn('Cancel','alt',()=>{CMP.newOpen=false;cpRender()}));
-  nb.appendChild(r);nb.appendChild(cpEl('p','figcap','You play first. Your score is posted, then the others get the same 10 questions.'))}
+  const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Play first ▸','',async()=>{if(CMP.busy)return;const tp=cpTopics().find(x=>x[0]===CMP.nd.topic)||cpTopics()[0];CMP.busy=true;let id;try{id=await cpCreate({topic:tp[0],group:CMP.g,target:CMP.nd.target,title:tp[1].slice(0,60)})}catch(e){CMP.busy=false;CMP.msg=cpErr(e);cpRender();return}CMP.busy=false;CMP.newOpen=false;cpPlayExisting({id,title:tp[1].slice(0,60)})}),cpBtn('Cancel','alt',()=>{CMP.newOpen=false;cpRender()}));
+  nb.appendChild(r);nb.appendChild(cpEl('p','figcap','You play first, then the others get the same 10 questions. The server marks everyone’s answers and keeps the time.'))}
  box.appendChild(nb);
  const wait=cpWaiting();if(wait.length){box.appendChild(cpEl('h3','cpH','Your turn'));wait.forEach(d=>box.appendChild(cpDuelRow(d,true)))}
  const mine=(D.duels||[]).filter(d=>!wait.includes(d)&&(D.res[d.id]||[]).some(r=>r.user_id===CMP.user.id));
@@ -2954,39 +2985,41 @@ function cpDuelsUI(box){const D=CMP.data;
  if(mine.length){box.appendChild(cpEl('h3','cpH','Played'));mine.forEach(d=>box.appendChild(cpDuelRow(d,false)))}
  if(others.length){box.appendChild(cpEl('h3','cpH','Between others'));others.slice(0,10).forEach(d=>box.appendChild(cpDuelRow(d,false)))}
  if(!(D.duels||[]).length)box.appendChild(cpEl('p','figcap','No duels yet. Start one: you play first, then your classmates try to beat you.'))}
-function cpDuelRow(d,play){const L=rankRes(CMP.data.res[d.id]||[]);const me=L.findIndex(r=>r.user_id===CMP.user.id);const best=L[0];
+function cpDuelRow(d,play){const L=rankRes(cpResOf(d.id));const me=L.findIndex(r=>r.user_id===CMP.user.id);const best=L.find(r=>!r.dnf);const going=play&&cpStarted(d.id);
  const r=cpEl('div','cpRow');const who=d.target?`${esc(cpNick(d.created_by))} vs ${esc(cpNick(d.target))}`:`${esc(cpNick(d.created_by))} challenged the group`;
- const info=play?(best?`To beat: ${best.correct}/${best.total} in ${fmtMs(best.ms)} by ${esc(cpNick(best.user_id))}`:'Nobody has played yet'):me>=0?`You came ${ordinal(me+1)} of ${L.length} · ${L[me].correct}/${L[me].total} · ${fmtMs(L[me].ms)}`:best?`${esc(cpNick(best.user_id))} leads with ${best.correct}/${best.total}`:'Not played yet';
+ const sc=x=>x.dnf?'didn’t finish':`${x.correct}/${x.total} · ${fmtMs(x.ms)}`;
+ const info=play?(going?'You started this one: finish it within 30 minutes of starting':best?`To beat: ${best.correct}/${best.total} in ${fmtMs(best.ms)} by ${esc(cpNick(best.user_id))}`:'Nobody has played yet'):me>=0?`You came ${ordinal(me+1)} of ${L.length} · ${sc(L[me])}`:best?`${esc(cpNick(best.user_id))} leads with ${best.correct}/${best.total}`:'Not played yet';
  r.innerHTML=`<div><b>${esc(d.title)}</b><small>${who} · ${esc(ago(d.created_at))}</small><small>${info}</small></div>`;
- if(me===0&&L.length>1)r.querySelector('b').prepend(icon('star',16));
- r.appendChild(play?cpBtn('Play','',()=>cpPlayExisting(d)):cpBtn('Results','alt sm',()=>{CMP.detail=d.id;cpRender()}));return r}
-function cpDetailUI(box,d){const D=CMP.data;const L=rankRes(D.res[d.id]||[]);
+ if(me===0&&L.length>1&&!L[0].dnf)r.querySelector('b').prepend(icon('star',16));
+ r.appendChild(play?cpBtn(going?'Resume':'Play','',()=>cpPlayExisting(d)):cpBtn('Results','alt sm',()=>{CMP.detail=d.id;cpRender()}));return r}
+function cpDetailUI(box,d){const D=CMP.data;const L=rankRes(cpResOf(d.id));
  box.appendChild(cpBtn('◂ All duels','alt sm',()=>{CMP.detail=null;cpRender()}));box.appendChild(cpEl('h2',null,esc(d.title)));
  box.appendChild(cpEl('p','figcap',(d.target?`${esc(cpNick(d.created_by))} vs ${esc(cpNick(d.target))}`:`${esc(cpNick(d.created_by))} challenged the group`)+' · '+esc(ago(d.created_at))));
  const t=cpEl('div','cpTable');L.forEach((r,i)=>{const row=cpEl('div','cpLRow'+(r.user_id===CMP.user.id?' me':''));row.appendChild(cpEl('span','cpRank r'+(i+1),String(i+1)));
-  const p=D.people[r.user_id];row.appendChild(cpPet(p&&p.pet,i===0?'happy':'ok'));row.appendChild(cpEl('span','cpName',cpNameH(r.user_id)));row.appendChild(cpEl('span','cpPts',`${r.correct}/${r.total} <small>${fmtMs(r.ms)}</small>`));t.appendChild(row)});box.appendChild(t);
+  const p=D.people[r.user_id];row.appendChild(cpPet(p&&p.pet,i===0?'happy':'ok'));row.appendChild(cpEl('span','cpName',cpNameH(r.user_id)));row.appendChild(cpEl('span','cpPts',r.dnf?'0 <small>didn’t finish</small>':`${r.correct}/${r.total} <small>${fmtMs(r.ms)}</small>`));t.appendChild(row)});box.appendChild(t);
  const left=(d.target?[d.created_by,d.target]:D.ids).filter(i=>!L.some(r=>r.user_id===i));if(left.length)box.appendChild(cpEl('p','figcap','Still to play: '+left.map(i=>esc(cpNick(i))).join(', ')));
  if(left.includes(CMP.user.id))box.appendChild(cpBtn('Play now ▸','',()=>cpPlayExisting(d)));
- if(d.created_by===CMP.user.id)box.appendChild(cpBtn('Delete this duel','alt sm cpDel',()=>confirmBox('Delete this duel?','Its results go too.',async()=>{try{const {error}=await CMP.sb.from('duels').delete().eq('id',d.id);if(error)throw error;CMP.detail=null;await cpLoadGroup()}catch(e){CMP.msg=cpErr(e)}cpRender()})))}
+ if(L.some(r=>r.user_id===CMP.user.id&&!r.dnf)){const ab=cpEl('div');box.appendChild(ab);ab.appendChild(cpBtn('Show the answers','alt sm',async()=>{try{const {data,error}=await CMP.sb.rpc('duel_review',{p_id:d.id});if(error)throw error;ab.innerHTML='';(data&&data.full||[]).forEach((q,i)=>{const w=cpEl('div','wrong');w.innerHTML=`<p>${i+1}. ${ipa(q.q||'')}</p><p class="ans">${ipa(answerText(q))}</p><p style="color:var(--dim)">${ipa(q.x||'')}</p>`;ab.appendChild(w)})}catch(e){ab.appendChild(cpEl('p','cpErr',esc(cpErr(e))))}}))}
+ if(d.created_by===CMP.user.id)box.appendChild(cpBtn('Delete this duel','alt sm cpDel',()=>confirmBox('Delete this duel?','You can only delete it while nobody else has played.',async()=>{try{const {data,error}=await CMP.sb.from('duels').delete().eq('id',d.id).select('id');if(error)throw error;if(!data||!data.length)throw new Error('Others have already played this duel, so it stays.');CMP.detail=null;await cpLoadGroup()}catch(e){CMP.msg=cpErr(e)}cpRender()})))}
 function cpWeekUI(box){const D=CMP.data;const ids=D.ids||[];const L=ids.map(i=>[i,D.week[i]||0]).sort((a,b)=>b[1]-a[1]||cpNick(a[0]).localeCompare(cpNick(b[0])));
  const now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()+((8-now.getDay())%7||7));const days=Math.ceil((mon-now)/864e5);
- box.appendChild(cpEl('p','figcap',`Points are the XP you earn on Normal or Hard this week. The table resets on Monday (${days} day${days>1?'s':''} left), and the top 3 get a trophy.`));
+ box.appendChild(cpEl('p','figcap',`Points are the XP you earn on Normal or Hard (not the speed round), up to 300 a day. Weeks run Monday to Sunday, Polish time: ${days} day${days>1?'s':''} left. The top 3 get a trophy.`));
  const t=cpEl('div','cpTable');let rk=0,prev=null;L.forEach(([u,p],i)=>{if(p!==prev){rk=i+1;prev=p}const row=cpEl('div','cpLRow'+(u===CMP.user.id?' me':''));row.appendChild(cpEl('span','cpRank'+(p>0?' r'+rk:''),String(rk)));
   const pp=D.people[u];row.appendChild(cpPet(pp&&pp.pet,p>0?'happy':'sleepy'));row.appendChild(cpEl('span','cpName',cpNameH(u)));row.appendChild(cpEl('span','cpPts',`${p}<small> pts</small>`));t.appendChild(row)});
  box.appendChild(t);
  const LL=Object.entries(D.last).filter(([u,p])=>p>0&&D.people[u]).sort((a,b)=>b[1]-a[1]).slice(0,3);
  if(LL.length)box.appendChild(cpEl('p','figcap','Last week: '+LL.map(([u,p],i)=>`${ordinal(i+1)} ${esc(cpNick(u))} (${p})`).join(', ')))}
 function cpPeopleUI(box){const D=CMP.data,g=cpGroup();
- const inv=cpEl('div','cpCard cpInv');const link=location.origin+location.pathname+'?join='+g.code;
- inv.innerHTML=`<h3>${esc(g.name)}</h3><p>Group code <b class="cpCode">${esc(g.code)}</b></p><p class="figcap">People who already have an account join with this code or the group link. New people need an invite code from the admin${CMP.admin?' (that’s you: make one below)':''}.</p>`;
+ const inv=cpEl('div','cpCard cpInv');const jc=g.join_code||g.code;const link=location.origin+location.pathname+'?join='+jc;
+ inv.innerHTML=`<h3>${esc(g.name)}</h3><p>Join code <b class="cpCode">${esc(jc)}</b></p><p class="figcap">People who already have an account join with this code or the group link. New people need an invite code from the admin${CMP.admin?' (that’s you: make one below)':''}.</p>`;
  if(CMP.admin)inv.appendChild(cpBtn('Make an invite code for this group','alt',()=>{CMP.view='admin';CMP.aGroup=g.code;cpRender()}));
  inv.appendChild(cpBtn('Share group link','',async()=>{try{if(navigator.share){await navigator.share({title:'Schwa: join '+g.name,text:'Join my phonetics group on Schwa',url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(link);CMP.msg='Invite link copied.'}catch(e){CMP.msg='Invite link: '+link}cpRender()}));box.appendChild(inv);
- const grid=cpEl('div','cpPeople');(D.ids||[]).slice().sort((a,b)=>cpNick(a).localeCompare(cpNick(b))).forEach(i=>{const p=D.people[i];const pet=(p&&p.pet)||{};const rec=cpRecord(i);const tro=Object.values(pet.tro||{});
+ const grid=cpEl('div','cpPeople');(D.ids||[]).slice().sort((a,b)=>cpNick(a).localeCompare(cpNick(b))).forEach(i=>{const p=D.people[i];const pet=(p&&p.pet)||{};const rec=cpRecord(i);const tro=(D.tro&&D.tro[i])||[0,0,0];
   const c=cpEl('div','cpPerson'+(i===CMP.user.id?' me':''));c.appendChild(cpPet(pet));
   c.appendChild(cpEl('b',null,esc(cpNick(i))));if(cpReal(i))c.appendChild(cpEl('span','cpReal',esc(cpReal(i))));c.appendChild(cpEl('small',null,`${esc(stageOf(+pet.xp||0).n)} · ${+pet.xp||0} XP`));
   c.appendChild(cpEl('small',null,`Streak ${+pet.streak||0} · Duels won ${rec.w}/${rec.p}`));
-  if(tro.length)c.appendChild(cpEl('small','cpTro',['1st','2nd','3rd'].map((n,k)=>{const m=tro.filter(x=>x===k+1).length;return m?`<span class="t${k+1}">${m}× ${n}</span>`:''}).join(' ')));
+  if(tro.some(Boolean))c.appendChild(cpEl('small','cpTro',['1st','2nd','3rd'].map((n,k)=>tro[k]?`<span class="t${k+1}">${tro[k]}× ${n}</span>`:'').join(' ')));
   grid.appendChild(c)});box.appendChild(grid);
  box.appendChild(cpBtn(g.owner===CMP.user.id?'Delete group':'Leave group','alt sm cpDel',()=>confirmBox(g.owner===CMP.user.id?'Delete '+g.name+'?':'Leave '+g.name+'?',g.owner===CMP.user.id?'Everyone is removed and its duels are deleted.':'You can rejoin with the code.',async()=>{
   try{const q=g.owner===CMP.user.id?CMP.sb.from('groups').delete().eq('code',g.code):CMP.sb.from('members').delete().eq('group_code',g.code).eq('user_id',CMP.user.id);const {error}=await q;if(error)throw error;CMP.g=null;CMP.view='duels';cpOpen()}catch(e){CMP.msg=cpErr(e);cpRender()}})))}
@@ -3018,7 +3051,11 @@ function cpAdminUI(box){box.appendChild(cpBtn('◂ Back','alt sm',()=>{CMP.view=
    r.appendChild(cpBtn('Delete','alt sm',()=>confirmBox('Delete code '+c.code+'?','Accounts already made with it stay.',async()=>{const {error}=await CMP.sb.from('invites').delete().eq('code',c.code);if(error)CMP.msg=cpErr(error);cpRender()})));
    row.appendChild(r);list.appendChild(row)});
   const ppl=Object.values(P).sort((a,b)=>(a.real_name||a.nick).localeCompare(b.real_name||b.nick));list.appendChild(cpEl('h3','cpH',`Everyone with an account (${ppl.length})`));
-  const ul=cpEl('div','cpTable');ppl.forEach(p=>{const r=cpEl('div','cpAcct');r.innerHTML=`<b>${esc(p.real_name||'(no name yet)')}</b><small>${esc(p.nick)}</small>`;ul.appendChild(r)});list.appendChild(ul)}
+  const ul=cpEl('div','cpTable');ppl.forEach(p=>{const r=cpEl('div','cpAcct');r.innerHTML=`<b>${esc(p.real_name||'(no name yet)')}</b><small>${esc(p.nick)}</small>`;
+   const act=cpEl('div','row');act.style.gap='6px';act.style.marginTop='6px';const o=cpEl('p','cpErr');
+   act.append(cpBtn('New password','alt sm',()=>{act.innerHTML='';const [l,i]=cpFld('New password for '+(p.real_name||p.nick),'text',cpCodeGen().toLowerCase());act.append(l,cpBtn('Set it','sm',async()=>{try{const {error}=await CMP.sb.rpc('admin_set_password',{p_user:p.id,p_pass:i.value});if(error)throw error;o.textContent='Done. Tell them the new password: '+i.value}catch(x){o.textContent=cpErr(x)}}))}),
+    cpBtn('Fix name','alt sm',()=>{act.innerHTML='';const [l,i]=cpFld('Full name','text',p.real_name||'');act.append(l,cpBtn('Save','sm',async()=>{try{const {error}=await CMP.sb.rpc('admin_set_name',{p_user:p.id,p_real:i.value});if(error)throw error;o.textContent='Saved.'}catch(x){o.textContent=cpErr(x)}}))}));
+   r.append(act,o);ul.appendChild(r)});list.appendChild(ul)}
  catch(e){list.innerHTML='';list.appendChild(cpEl('p','cpErr',esc(cpErr(e))))}})()}
 /* ---------- Profile tab: your account, friends, finding people, groups (website version only) ---------- */
 const SOC={all:{},fr:[],gi:[],mem:{},loaded:false,q:'',edit:false,pview:null,busy:false};
@@ -3071,14 +3108,14 @@ async function renderProf(){const box=$('#profBody');if(!box)return;if(!CMP.user
  /* requests */
  const inc=socIncoming(),gi=socGInv();if(inc.length||gi.length){box.appendChild(cpEl('h3','cpH','Requests'));
   inc.forEach(f=>{if(!SOC.all[f.from_id])return;const b=cpEl('div','row');b.style.gap='6px';b.append(cpBtn('Accept','sm',()=>socAnswer(f.from_id,true)),cpBtn('Decline','alt sm',()=>socAnswer(f.from_id,false)));const row=socRow(f.from_id,b);row.querySelector('small').textContent='wants to be friends';box.appendChild(row)});
-  gi.forEach(g=>{const from=SOC.all[g.from_id];const row=cpEl('div','socRow');row.innerHTML=`<span class="socTxt"><b>Join group ${esc(g.group_code)}</b><small>Invite from ${esc(socName(from))}</small></span>`;const b=cpEl('div','row');b.style.gap='6px';b.append(cpBtn('Join','sm',()=>socGJoin(g.group_code)),cpBtn('No thanks','alt sm',()=>socGNo(g.group_code)));row.appendChild(b);box.appendChild(row)})}
+  gi.forEach(g=>{const from=SOC.all[g.from_id];const row=cpEl('div','socRow');row.innerHTML=`<span class="socTxt"><b>Group invite</b><small>Invite from ${esc(socName(from))}</small></span>`;const b=cpEl('div','row');b.style.gap='6px';b.append(cpBtn('Join','sm',()=>socGJoin(g.group_code)),cpBtn('No thanks','alt sm',()=>socGNo(g.group_code)));row.appendChild(b);box.appendChild(row)})}
  /* friends */
  const fr=socFriends().sort((a,b)=>socName(SOC.all[a]).localeCompare(socName(SOC.all[b])));box.appendChild(cpEl('h3','cpH',`Friends${fr.length?' ('+fr.length+')':''}`));
  if(!fr.length)box.appendChild(cpEl('p','figcap','No friends yet. Find classmates below and tap Add friend.'));fr.forEach(id=>box.appendChild(socRow(id)));
  /* groups */
  box.appendChild(cpEl('h3','cpH','Your groups'));
  if(!CMP.groups.length)box.appendChild(cpEl('p','figcap','You’re not in a group yet. Groups have their own duels and weekly league.'));
- CMP.groups.forEach(g=>{const n=(SOC.mem[g.code]||new Set()).size;const row=cpEl('div','socRow');row.innerHTML=`<span class="socTxt"><b>${esc(g.name)}</b><small>Code ${esc(g.code)} · ${n} ${n===1?'person':'people'}${g.owner===socMe()?' · you made it':''}</small></span>`;
+ CMP.groups.forEach(g=>{const n=(SOC.mem[g.code]||new Set()).size;const row=cpEl('div','socRow');row.innerHTML=`<span class="socTxt"><b>${esc(g.name)}</b><small>Join code ${esc(g.join_code||g.code)} · ${n} ${n===1?'person':'people'}${g.owner===socMe()?' · you made it':''}</small></span>`;
   row.appendChild(cpBtn('Open','alt sm',()=>{CMP.g=g.code;S.cpG=g.code;save();CMP.view='people';nav('compete')}));box.appendChild(row)});
  const gj=cpEl('details','socMore');gj.innerHTML='<summary>Join or make a group</summary>';const gb=cpEl('div');cpGroupUI(gb,false);gb.querySelectorAll('h2').forEach(h=>h.remove());[...gb.querySelectorAll('button')].filter(b=>b.textContent==='Back').forEach(b=>b.remove());gj.appendChild(gb);box.appendChild(gj);
  /* find people */
@@ -3098,7 +3135,7 @@ function socPersonUI(box,id){const p=SOC.all[id];const me=id===socMe();
  const shared=CMP.groups.filter(g=>SOC.mem[g.code]&&SOC.mem[g.code].has(id)),other=CMP.groups.filter(g=>!shared.includes(g));
  if(shared.length){box.appendChild(cpEl('h3','cpH','Groups you share'));shared.forEach(g=>{const row=cpEl('div','socRow');row.innerHTML=`<span class="socTxt"><b>${esc(g.name)}</b></span>`;
   row.appendChild(cpBtn('Challenge to a duel','sm',()=>{CMP.g=g.code;S.cpG=g.code;save();CMP.view='duels';CMP.detail=null;CMP.newOpen=true;CMP.nd.target=id;nav('compete')}));box.appendChild(row)})}
- if(other.length){box.appendChild(cpEl('h3','cpH','Invite to a group'));other.forEach(g=>{const sent=SOC.gi.some(x=>x.group_code===g.code&&x.to_id===id);const row=cpEl('div','socRow');row.innerHTML=`<span class="socTxt"><b>${esc(g.name)}</b><small>Code ${esc(g.code)}</small></span>`;
+ if(other.length){box.appendChild(cpEl('h3','cpH','Invite to a group'));other.forEach(g=>{const sent=SOC.gi.some(x=>x.group_code===g.code&&x.to_id===id);const row=cpEl('div','socRow');row.innerHTML=`<span class="socTxt"><b>${esc(g.name)}</b></span>`;
   row.appendChild(sent?cpBtn('Invited','alt sm',()=>{}):cpBtn('Invite','sm',()=>socGInvite(g.code,id)));box.appendChild(row)})}
  if(!CMP.groups.length)box.appendChild(cpEl('p','figcap','Make a group on your Profile tab to invite people and duel them.'))}
 function socEditUI(box){const me=SOC.all[socMe()]||CMP.prof;let ava=me.avatar||null;
@@ -3111,12 +3148,12 @@ function socEditUI(box){const me=SOC.all[socMe()]||CMP.prof;let ava=me.avatar||n
   im.onerror=()=>{out.textContent='That file isn’t a picture Schwa can read. Try a JPEG or PNG.'};im.src=url};
  const pr=cpEl('div','row');pr.style.gap='8px';pr.style.justifyContent='center';pr.append(cpBtn('Upload photo','sm',()=>fi.click()),cpBtn('Use my Blossom','alt sm',()=>{ava=null;drawPv()}));card.append(fi,pr);
  const [l1,nk]=cpFld('Display name','text',me.nick,'2 to 20 characters');nk.maxLength=20;
- const [l2,rn]=cpFld('First and last name','text',me.real_name||'');rn.maxLength=60;
+ const [l2,rn]=cpFld('First and last name','text',me.real_name||'');rn.maxLength=60;if(me.real_name){rn.readOnly=true;l2.appendChild(cpEl('small','figcap','Your full name is locked so nobody can pretend to be someone else. The admin can fix it if it’s wrong.'))}
  const [l3,bio]=cpFld('About you (optional)','text',me.bio||'','e.g. BA 3, loves diphthongs');bio.maxLength=80;
  card.append(l1,l2,l3);
  const sv=cpBtn('Save','',async()=>{out.textContent='';const real=rn.value.trim().replace(/\s+/g,' '),nick=nk.value.trim();if(nick.length<2){out.textContent='The display name needs at least 2 characters.';return}if(!/\S+\s+\S+/.test(real)){out.textContent='Type your first and last name.';return}
   sv.disabled=true;try{const {error}=await CMP.sb.rpc('register',{p_nick:nick,p_real:real,p_code:''});if(error)throw error;
-   const {error:e2}=await CMP.sb.from('profiles').update({avatar:ava,bio:bio.value.trim()||null,updated_at:new Date().toISOString()}).eq('id',socMe());if(e2)throw e2;
+   const {error:e2}=await CMP.sb.rpc('set_profile',{p_avatar:ava,p_bio:bio.value.trim()});if(e2)throw e2;
    SOC.edit=false;CMP.msg='Profile saved.';SOC.loaded=false;renderProf()}catch(x){out.textContent=cpErr(x);sv.disabled=false}});
  const r=cpEl('div','row');r.style.gap='8px';r.append(sv,cpBtn('Cancel','alt',()=>{SOC.edit=false;renderProf()}));card.append(r,out);box.appendChild(card);
  /* password */
@@ -3282,7 +3319,7 @@ let bakT=0;
 /* daily-ish cloud backup while playing */
 window.__cloudBak=()=>{if(Date.now()-bakT>10*60*1000){bakT=Date.now();cloudBak(S)}};
 window.__merge={prog,mergeS};window.__acct={get cloud(){return CLOUD},pushCloud,localBak,cloudBak,localBaks,cloudBaks,prog,mergeS,applyS};
-window.__why=whyWrong;window.__cc=s=>ccWhere(s);window.__spk=SPK;window.__pq={RENDER,ans:ok=>answer(ok,'test'),petCanvas,STAGES,VV:s=>VBY[s],G,build,ZONES,ARC,norm,W,answerText,S,VCP,eqT,SOUNDS,topicOf,FC,openPage,startFlash};
+window.__why=whyWrong;window.__cc=s=>ccWhere(s);window.__spk=SPK;window.__pq={RENDER,ans:ok=>answer(ok,'test'),ansG:(ok,g)=>answer(ok,g),cur:()=>B&&B.q,petCanvas,STAGES,VV:s=>VBY[s],G,build,ZONES,ARC,norm,W,answerText,S,VCP,eqT,SOUNDS,topicOf,FC,openPage,startFlash};
 refresh();
 }
 </script>

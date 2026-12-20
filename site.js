@@ -2,6 +2,9 @@
    Sets window.SCHWA_SB for the Compete screens and gives the game's existing
    save-sync code a small stand-in for the account features it has inside Claude. */
 (function(){
+ /* one phone, several people: progress on this phone belongs to whoever last signed in here */
+ try{let uid=null;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));uid=v&&v.user&&v.user.id||null}}
+  const own=localStorage.getItem('schwa_owner');if(uid&&own&&own!==uid){['schwa1','schwa_bak','schwa_ok'].forEach(k=>localStorage.removeItem(k))}if(uid)localStorage.setItem('schwa_owner',uid)}catch(e){}
  if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
  const C=window.SCHWA_CFG||{};if(!C.url||!C.key||!window.supabase)return;
  let sb;try{sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){return}
