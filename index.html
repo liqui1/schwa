@@ -263,6 +263,16 @@ p.lead{color:var(--dim);margin:0 0 14px;max-width:62ch}
 .cpPerson.me{border-color:var(--mag)}.cpPerson .cpPet{width:96px;height:96px}.cpPerson small{color:var(--dim)}
 .cpTro span{display:inline-block;padding:0 6px;border-radius:99px;font-weight:800;color:var(--ink)}.cpTro .t1{background:#f5c542}.cpTro .t2{background:#cfd6de}.cpTro .t3{background:#e0a46a}
 .cpFoot{margin-top:22px;border-top:2px dashed var(--line);padding-top:10px}.cpDel{margin-top:8px}
+html.gating body>*:not(#gate){visibility:hidden}html.gating body{overflow:hidden}
+.gate{position:fixed;inset:0;z-index:2000;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.gateIn{max-width:440px;margin:0 auto;padding:28px 16px 60px}
+.gateTop{text-align:center;margin-bottom:14px}.gateTop h1{margin:6px 0 2px;font-size:1.6em}.gateTop p{margin:0;color:var(--dim)}
+.gatePet{width:144px;height:144px;image-rendering:pixelated;display:block;margin:0 auto}
+.cpName small{display:block;font-weight:600;font-size:.8em;color:var(--dim)}.cpReal{font-size:.85em}
+.cpInvRow{background:#fff;border:3px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.cpInvRow.new{border-color:var(--mag)}.cpInvRow.off{opacity:.6}.cpInvRow small{display:block;color:var(--dim);margin:2px 0}
+.cpInvTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.cpInvSt{font-weight:800;font-size:.9em}.cpInvRow .row{margin-top:8px;flex-wrap:wrap}
+.cpAcct{background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 12px}.cpAcct small{margin-left:8px;color:var(--dim)}
 #battle.answered .kb{display:none}
 .set #btnSty{grid-column:2/-1;justify-self:start;justify-content:flex-start;display:flex;flex-wrap:wrap;gap:8px}
 .nw{white-space:nowrap}
@@ -2740,14 +2750,17 @@ if(CMP.sb){
  try{const j=new URLSearchParams(location.search).get('join');if(j){localStorage.setItem('schwa_join',j.toUpperCase().replace(/[^A-Z0-9]/g,''));history.replaceState(history.state,'',location.pathname)}}catch(e){}
  /* Play tab: a card at the top */
  {const rp=renderPlay;renderPlay=function(){rp();const el=$('#arcade');if(!el||el.querySelector('[data-cp]'))return;const b=document.createElement('button');b.type='button';b.className='game feat cpGame';b.dataset.cp='1';
-   const waiting=cpWaiting().length;b.innerHTML=`<h3>Compete with your class</h3><p>Duels with classmates and a weekly league. Your Blossom shows up on the table. By invitation.</p>${waiting?`<small class="best">${waiting} duel${waiting>1?'s':''} waiting for you</small>`:''}`;b.querySelector('h3').prepend(icon('swords',24));b.onclick=()=>nav('compete');el.insertBefore(b,el.firstChild)}}
+   const waiting=cpWaiting().length;b.innerHTML=`<h3>Compete with your class</h3><p>Duels with classmates and a weekly league. Your Blossom shows up on the table.</p>${waiting?`<small class="best">${waiting} duel${waiting>1?'s':''} waiting for you</small>`:''}`;b.querySelector('h3').prepend(icon('swords',24));b.onclick=()=>nav('compete');el.insertBefore(b,el.firstChild)}}
  /* Me tab account line */
  {const aw=acWho;acWho=async function(){const who=$('#acWho'),note=$('#acNote');
    if(CMP.user){who.textContent='Signed in as '+(CMP.prof?CMP.prof.nick:CMP.user.email);note.textContent='Your progress is saved to your account: sign in with the same email on any phone or computer and it’s the same Schwa.'}
    else{who.textContent='Not signed in';note.textContent='Progress is saved on this device only. Sign in on the Compete page to back it up and use it on other devices.'}}}
  /* auth */
- CMP.sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='PASSWORD_RECOVERY'){CMP.recover=true;CMP.user=sess&&sess.user;nav('compete')}});
- (async()=>{try{const {data}=await CMP.sb.auth.getSession();CMP.user=data&&data.session?data.session.user:null;if(CMP.user){await cpLoadMe();cpPush()}}catch(e){}})();
+ CMP.sb.auth.onAuthStateChange((ev,sess)=>{if(ev==='PASSWORD_RECOVERY'){CMP.recover=true;CMP.user=sess&&sess.user;cpRecoverUI(cpGateBox())}});
+ try{const sp=new URLSearchParams(location.search),iv=sp.get('invite');if(iv){localStorage.setItem('schwa_invite',iv.toUpperCase().replace(/[^A-Z0-9]/g,''));history.replaceState(history.state,'',location.pathname)}}catch(e){}
+ /* the whole site waits behind the sign-in screen */
+ cpGateBox().innerHTML='<p class="figcap" style="text-align:center">Loading…</p>';
+ (async()=>{try{const {data}=await CMP.sb.auth.getSession();CMP.user=data&&data.session?data.session.user:null}catch(e){}if(!CMP.recover)cpGateCheck()})();
  /* duels: playing one */
  {const f0=finish;finish=function(how){if(!B||B.kind!=='duel')return f0(how);clearInterval(TICK);const b=B;B=null;$('#timer').textContent='';PETMOOD=null;
    const ms=Math.min(Date.now()-b.cpT0,3600000),correct=b.done,total=b.total,d=b.cpDuel;
@@ -2762,13 +2775,14 @@ if(CMP.sb){
 /* weekly count belongs to one account and one week; the server copy wins if it is higher (another device) */
 function cpWkFix(){const w=isoWeek(),u=CMP.user&&CMP.user.id;if(!S.cpWk||S.cpWk.id!==w||S.cpWk.uid!==u)S.cpWk={id:w,uid:u,pts:0};return w}
 async function cpLoadMe(){const {data,error}=await CMP.sb.from('profiles').select('*').eq('id',CMP.user.id).maybeSingle();if(error)throw error;CMP.prof=data||null;
+ try{const {data:ad}=await CMP.sb.rpc('is_admin');CMP.admin=!!ad}catch(e){CMP.admin=false}
  if(CMP.prof){const {data:m}=await CMP.sb.from('members').select('group_code').eq('user_id',CMP.user.id);const codes=(m||[]).map(x=>x.group_code);
   if(codes.length){const {data:g}=await CMP.sb.from('groups').select('*').in('code',codes);CMP.groups=(g||[]).sort((a,b)=>a.name.localeCompare(b.name))}else CMP.groups=[];
   try{const w=cpWkFix();const {data:wr}=await CMP.sb.from('weekly').select('pts').eq('user_id',CMP.user.id).eq('week',w).maybeSingle();if(wr&&wr.pts>S.cpWk.pts){S.cpWk.pts=wr.pts;save()}}catch(e){}
   if(!CMP.groups.some(g=>g.code===CMP.g))CMP.g=(CMP.groups.find(g=>g.code===S.cpG)||CMP.groups[0]||{}).code||null}}
 async function cpLoadGroup(){const g=CMP.g;if(!g)return;const D={};
  const {data:mem,error:e1}=await CMP.sb.from('members').select('user_id,joined_at').eq('group_code',g);if(e1)throw e1;const ids=(mem||[]).map(x=>x.user_id);
- const [pr,wk,du]=await Promise.all([CMP.sb.from('profiles').select('id,nick,pet').in('id',ids),CMP.sb.from('weekly').select('user_id,week,pts').in('user_id',ids).in('week',[isoWeek(),lastWeek()]),
+ const [pr,wk,du]=await Promise.all([CMP.sb.from('profiles').select('id,nick,real_name,pet').in('id',ids),CMP.sb.from('weekly').select('user_id,week,pts').in('user_id',ids).in('week',[isoWeek(),lastWeek()]),
   CMP.sb.from('duels').select('id,group_code,created_by,target,title,created_at').eq('group_code',g).order('created_at',{ascending:false}).limit(40)]);
  if(pr.error)throw pr.error;D.people={};(pr.data||[]).forEach(p=>D.people[p.id]=p);D.ids=ids.filter(i=>D.people[i]);
  D.week={};D.last={};(wk.data||[]).forEach(r=>{(r.week===isoWeek()?D.week:D.last)[r.user_id]=r.pts});cpWkFix();D.week[CMP.user.id]=Math.max(D.week[CMP.user.id]||0,S.cpWk.pts);
@@ -2780,6 +2794,8 @@ function cpTrophies(){const D=CMP.data,lw=lastWeek();const L=Object.entries(D.la
  S.cpTro=S.cpTro||{};if(i>=0&&i<3&&!S.cpTro[lw]){S.cpTro[lw]=i+1;save();CMP.msg=`Last week you came ${ordinal(i+1)} in ${cpGroup().name}! Trophy added to your card.`;cpPush()}}
 const cpGroup=()=>CMP.groups.find(g=>g.code===CMP.g)||{name:'',code:''};
 const cpNick=id=>{const p=CMP.data.people&&CMP.data.people[id];return p?p.nick:'someone'};
+const cpReal=id=>{const p=CMP.data.people&&CMP.data.people[id];return (p&&p.real_name)||''};
+const cpNameH=id=>`${esc(cpNick(id))}${cpReal(id)?`<small>${esc(cpReal(id))}</small>`:''}`;
 function cpWaiting(){const D=CMP.data;if(!CMP.user||!D.duels)return[];return D.duels.filter(d=>d.created_by!==CMP.user.id&&(!d.target||d.target===CMP.user.id)&&!(D.res[d.id]||[]).some(r=>r.user_id===CMP.user.id))}
 function cpRecord(id){let w=0,p=0;(CMP.data.duels||[]).forEach(d=>{const L=rankRes(CMP.data.res[d.id]||[]);if(L.length<2||!L.some(r=>r.user_id===id))return;p++;if(L[0].user_id===id)w++});return {w,p}}
 async function cpSubmit(d,r){let id=d.id;const sb=CMP.sb;
@@ -2800,7 +2816,7 @@ async function cpPlayExisting(du){if(CMP.busy)return;CMP.busy=true;try{const {da
   cpPlay({id:du.id,title:du.title,qs:data.qs})}catch(e){CMP.msg=cpErr(e);cpRender()}finally{CMP.busy=false}}
 
 /* ---------- screens ---------- */
-async function cpOpen(){show('compete');if(!CMP.user){cpRender();return}
+async function cpOpen(){show('compete');if(!CMP.user){cpGateCheck();return}
  cpRender(true);try{await cpLoadMe();if(CMP.prof&&!CMP.groups.length){const j=localStorage.getItem('schwa_join');if(j){localStorage.removeItem('schwa_join');await cpJoin(j,true)}}
   if(CMP.g){await cpLoadGroup();await cpSettle()}}catch(e){CMP.msg=cpErr(e)}cpRender()}
 function cpEl(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
@@ -2810,47 +2826,76 @@ function cpRender(loading){const box=$('#cpBody');if(!box)return;box.innerHTML='
  if(CMP.recover)return cpRecoverUI(box);
  if(!CMP.user)return cpAuthUI(box);
  if(loading&&!CMP.prof){box.appendChild(cpEl('p','figcap','Loading…'));return}
- if(!CMP.prof)return cpNickUI(box);
- if(!CMP.groups.length)return cpGroupUI(box,true);
+ if(!CMP.prof||!CMP.prof.real_name)return cpFinishUI(box);
+ if(CMP.view==='admin'&&CMP.admin)return cpAdminUI(box);
+ if(CMP.view==='profile')return cpNickUI(box,true);
+ if(!CMP.groups.length){cpGroupUI(box,true);if(CMP.admin)box.appendChild(cpBtn('Admin: invite codes','alt',()=>{CMP.view='admin';cpRender()}));cpFoot(box);return}
  /* group switcher */
  const top=cpEl('div','cpTop');const gs=cpEl('div','seg');CMP.groups.forEach(g=>{const b=cpBtn(g.name,g.code===CMP.g?'sm':'alt sm',async()=>{CMP.g=g.code;S.cpG=g.code;save();cpRender(true);try{await cpLoadGroup()}catch(e){CMP.msg=cpErr(e)}cpRender()});gs.appendChild(b)});
- gs.appendChild(cpBtn('＋ Group','alt sm',()=>{CMP.view='join';cpRender()}));top.appendChild(gs);box.appendChild(top);
+ gs.appendChild(cpBtn('＋ Group','alt sm',()=>{CMP.view='join';cpRender()}));if(CMP.admin)gs.appendChild(cpBtn('Admin','alt sm',()=>{CMP.view='admin';cpRender()}));top.appendChild(gs);box.appendChild(top);
  const tabs=cpEl('div','seg cpTabs');[['duels','Duels'],['week','League'],['people','Players']].forEach(([k,n])=>{const w=k==='duels'?cpWaiting().length:0;const b=cpBtn('',CMP.view===k?'':'alt',()=>{CMP.view=k;CMP.detail=null;cpRender()});b.innerHTML=esc(n)+(w?` <span class="cpBadge">${w}</span>`:'');tabs.appendChild(b)});
  box.appendChild(tabs);
  if(loading){box.appendChild(cpEl('p','figcap','Loading…'));return}
  if(CMP.view==='join')return cpGroupUI(box,false);
  if(CMP.view==='week')cpWeekUI(box);else if(CMP.view==='people')cpPeopleUI(box);else cpDuelsUI(box);
- const f=cpEl('div','cpFoot');f.appendChild(cpEl('p','figcap',`Signed in as <b>${esc(CMP.prof.nick)}</b> (${esc(CMP.user.email||'')})`));
- const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Change nickname','alt sm',()=>{CMP.view='nick';cpNickUI(box,true)}),cpBtn('Refresh','alt sm',()=>cpOpen()),cpBtn('Sign out','alt sm',()=>confirmBox('Sign out?','Your progress stays on this device and in your account.',async()=>{try{await CMP.sb.auth.signOut()}catch(e){}location.reload()})));f.appendChild(r);box.appendChild(f)}
+ cpFoot(box)}
+function cpFoot(box){const f=cpEl('div','cpFoot');f.appendChild(cpEl('p','figcap',`Signed in as <b>${esc(CMP.prof.nick)}</b> (${esc(CMP.prof.real_name||'')}) · ${esc(CMP.user.email||'')}${CMP.admin?' · admin':''}`));
+ const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Edit profile','alt sm',()=>{CMP.view='profile';cpRender()}),cpBtn('Refresh','alt sm',()=>cpOpen()),cpBtn('Sign out','alt sm',()=>confirmBox('Sign out?','Your progress stays in your account. You’ll need to sign in again to use Schwa.',cpSignOut)));f.appendChild(r);
+ box.appendChild(f)}
+async function cpSignOut(){try{await CMP.sb.auth.signOut()}catch(e){}try{localStorage.removeItem('schwa_ok')}catch(e){}location.reload()}
+/* ---------- sign-in screen in front of the whole site ---------- */
+function cpGateBox(){let g=$('#gate');if(!g){g=cpEl('div','gate');g.id='gate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','Sign in to Schwa');document.body.appendChild(g)}
+ document.documentElement.classList.add('gating');g.innerHTML='<div class="gateIn"><div class="gateTop"></div><div class="gateBody"></div></div>';
+ const t=g.querySelector('.gateTop');try{const pc=blossomCanvas({stage:STAGES[Math.min(5,STAGES.length-1)],mood:'happy',outfit:{}});pc.className='spr gatePet';t.appendChild(pc)}catch(e){}
+ t.appendChild(cpEl('h1',null,'Schwa Study Pet'));t.appendChild(cpEl('p',null,'Phonetics practice for our class. Sign in to play.'));return g.querySelector('.gateBody')}
+function cpGateOff(){const g=$('#gate');if(g)g.remove();document.documentElement.classList.remove('gating');try{refresh()}catch(e){}}
+async function cpGateCheck(){if(!CMP.user){cpAuthUI(cpGateBox());return}
+ try{await cpLoadMe()}catch(e){if(localStorage.getItem('schwa_ok')===CMP.user.id){cpGateOff();return}
+  const b=cpGateBox();b.appendChild(cpEl('p','cpErr',esc(cpErr(e))));const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Try again','',()=>{cpGateBox().innerHTML='<p class="figcap">Loading…</p>';cpGateCheck()}),cpBtn('Sign out','alt',cpSignOut));b.appendChild(r);return}
+ if(!CMP.prof||!CMP.prof.real_name){cpFinishUI(cpGateBox());return}
+ try{localStorage.setItem('schwa_ok',CMP.user.id)}catch(e){}cpGateOff();cpPush()}
 function cpFld(lbl,type,val,ph){const l=cpEl('label','cpField');l.innerHTML=`<span>${esc(lbl)}</span>`;const i=cpEl('input');i.type=type;i.value=val||'';if(ph)i.placeholder=ph;i.autocomplete=type==='password'?'current-password':type==='email'?'email':'off';l.appendChild(i);return [l,i]}
-function cpAuthUI(box){box.appendChild(cpEl('h2',null,'Compete with your class'));
- box.appendChild(cpEl('p','figcap','Duel your classmates and climb the weekly league. An account also backs up your progress, so the same Schwa opens on any phone or computer. Accounts are by invitation: you need the class code, or open the invite link you were sent.'));
- const card=cpEl('div','cpCard');const [l1,em]=cpFld('Email','email','');const [l2,pw]=cpFld('Password','password','','At least 6 characters');const out=cpEl('p','cpErr');out.setAttribute('role','alert');
- const pre=localStorage.getItem('schwa_join')||localStorage.getItem('schwa_code')||'';const [l3,cc]=cpFld('Class code (only for a new account)','text',pre,'From your invite');cc.autocapitalize='characters';
- const go=async up=>{out.textContent='';const e=em.value.trim(),p=pw.value;if(!/^\S+@\S+\.\S+$/.test(e)){out.textContent='Type your email address.';return}if(p.length<6){out.textContent='The password needs at least 6 characters.';return}
-  if(up){const c=cc.value.trim().toUpperCase();if(!c){out.textContent='A new account needs the class code from your invite.';return}
-   try{const {data:ok,error}=await CMP.sb.rpc('code_ok',{p_code:c});if(error)throw error;if(!ok){out.textContent='That class code isn’t right. Ask whoever invited you for it.';return}}catch(x){out.textContent=cpErr(x);return}
-   localStorage.setItem('schwa_code',c)}
-  try{const r=up?await CMP.sb.auth.signUp({email:e,password:p}):await CMP.sb.auth.signInWithPassword({email:e,password:p});if(r.error)throw r.error;
-   if(!r.data.session){out.textContent='Account made. Check your email for a confirmation link, then come back and sign in.';return}location.reload()}catch(x){out.textContent=cpErr(x)}};
- const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Sign in','',()=>go(false)),cpBtn('Create account','alt',()=>go(true)));
- const fg=cpBtn('Forgot password?','linkb',async()=>{const e=em.value.trim();if(!e){out.textContent='Type your email first, then tap this again.';return}try{const {error}=await CMP.sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error)throw error;out.textContent='Check your email for a link to set a new password.'}catch(x){out.textContent=cpErr(x)}});
- card.append(l1,l2,l3,r,fg,out);box.appendChild(card);
- box.appendChild(cpEl('p','figcap','Your classmates see only your nickname, your Blossom and your scores. Your email stays private.'))}
+function cpAuthUI(box){box.innerHTML='';CMP.amode=CMP.amode||(localStorage.getItem('schwa_invite')?'up':'in');
+ const seg=cpEl('div','seg cpTabs');[['in','Sign in'],['up','Create account']].forEach(([k,n])=>seg.appendChild(cpBtn(n,CMP.amode===k?'':'alt',()=>{CMP.amode=k;cpAuthUI(box)})));box.appendChild(seg);
+ const card=cpEl('div','cpCard');const out=cpEl('p','cpErr');out.setAttribute('role','alert');
+ const [l1,em]=cpFld('Email','email','');const [l2,pw]=cpFld('Password','password','',CMP.amode==='up'?'At least 6 characters':'');
+ const okEmail=()=>{if(!/^\S+@\S+\.\S+$/.test(em.value.trim())){out.textContent='Type your email address.';return false}if(pw.value.length<6){out.textContent='The password needs at least 6 characters.';return false}return true};
+ if(CMP.amode==='in'){pw.autocomplete='current-password';
+  const go=cpBtn('Sign in','',async()=>{out.textContent='';if(!okEmail())return;go.disabled=true;try{const r=await CMP.sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});if(r.error)throw r.error;location.reload()}catch(x){out.textContent=cpErr(x);go.disabled=false}});
+  const fg=cpBtn('Forgot password?','linkb',async()=>{const e=em.value.trim();if(!e){out.textContent='Type your email first, then tap this again.';return}try{const {error}=await CMP.sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error)throw error;out.textContent='Check your email for a link to set a new password.'}catch(x){out.textContent=cpErr(x)}});
+  pw.onkeydown=e=>{if(e.key==='Enter')go.click()};card.append(l1,l2,go,fg,out);box.appendChild(card);
+  box.appendChild(cpEl('p','figcap','New here? Tap Create account. You need an invite code from the admin.'));return}
+ pw.autocomplete='new-password';
+ const [l3,rn]=cpFld('First and last name','text','','e.g. Anna Kowalska');rn.autocomplete='name';rn.maxLength=60;
+ const [l4,nk]=cpFld('Nickname','text','','2 to 20 characters');nk.maxLength=20;nk.autocomplete='nickname';
+ const [l5,cc]=cpFld('Invite code','text',localStorage.getItem('schwa_invite')||'','From your invite');cc.autocapitalize='characters';cc.autocomplete='off';
+ const go=cpBtn('Create account','',async()=>{out.textContent='';const real=rn.value.trim().replace(/\s+/g,' '),nick=nk.value.trim(),c=cc.value.trim().toUpperCase();
+  if(!/\S+\s+\S+/.test(real)){out.textContent='Type your first and last name.';return}if(nick.length<2){out.textContent='The nickname needs at least 2 characters.';return}if(!okEmail())return;if(!c){out.textContent='Type the invite code you were given.';return}
+  go.disabled=true;try{const {data:ok,error}=await CMP.sb.rpc('code_ok',{p_code:c});if(error)throw error;if(!ok)throw new Error('That invite code isn’t right or has been used up. Ask for a new one.');
+   const r=await CMP.sb.auth.signUp({email:em.value.trim(),password:pw.value,options:{data:{full_name:real}}});if(r.error)throw r.error;
+   if(!r.data.session){localStorage.setItem('schwa_invite',c);out.textContent='Account made. Check your email for a confirmation link, then come back and sign in.';go.disabled=false;return}
+   const {error:e2}=await CMP.sb.rpc('register',{p_nick:nick,p_real:real,p_code:c});if(e2){localStorage.setItem('schwa_invite',c);throw e2}
+   localStorage.removeItem('schwa_invite');location.reload()}catch(x){out.textContent=cpErr(x);go.disabled=false}});
+ card.append(l3,l4,l1,l2,l5,go,out);box.appendChild(card);
+ box.appendChild(cpEl('p','figcap','Classmates see your name, nickname, Blossom and scores. Your email stays private.'))}
+function cpFinishUI(box){box.innerHTML='';const has=!!CMP.prof;box.appendChild(cpEl('h2',null,has?'Add your full name':'Finish signing up'));
+ box.appendChild(cpEl('p','figcap',has?'So classmates can tell who’s who, Schwa now shows your first and last name next to your nickname.':'One more step: your name, a nickname and your invite code.'));
+ const card=cpEl('div','cpCard');const out=cpEl('p','cpErr');out.setAttribute('role','alert');
+ const [l1,rn]=cpFld('First and last name','text',(CMP.user.user_metadata&&CMP.user.user_metadata.full_name)||'','e.g. Anna Kowalska');rn.maxLength=60;
+ const [l2,nk]=cpFld('Nickname','text',has?CMP.prof.nick:'','2 to 20 characters');nk.maxLength=20;
+ const [l3,cc]=cpFld('Invite code','text',localStorage.getItem('schwa_invite')||'','From your invite');cc.autocapitalize='characters';
+ card.append(l1,l2);if(!has)card.append(l3);
+ const go=cpBtn('Continue','',async()=>{out.textContent='';const real=rn.value.trim().replace(/\s+/g,' '),nick=nk.value.trim();if(!/\S+\s+\S+/.test(real)){out.textContent='Type your first and last name.';return}if(nick.length<2){out.textContent='The nickname needs at least 2 characters.';return}
+  go.disabled=true;try{const {error}=await CMP.sb.rpc('register',{p_nick:nick,p_real:real,p_code:has?'':cc.value});if(error)throw error;localStorage.removeItem('schwa_invite');location.reload()}catch(x){out.textContent=cpErr(x);go.disabled=false}});
+ card.append(go,out,cpBtn('Sign out','linkb',cpSignOut));box.appendChild(card)}
 function cpRecoverUI(box){box.appendChild(cpEl('h2',null,'Set a new password'));const card=cpEl('div','cpCard');const [l,pw]=cpFld('New password','password','','At least 6 characters');const out=cpEl('p','cpErr');
  card.append(l,cpBtn('Save password','',async()=>{if(pw.value.length<6){out.textContent='At least 6 characters.';return}try{const {error}=await CMP.sb.auth.updateUser({password:pw.value});if(error)throw error;CMP.recover=false;location.reload()}catch(x){out.textContent=cpErr(x)}}),out);box.appendChild(card)}
-function cpNickUI(box,edit){if(edit)box.innerHTML='';box.appendChild(cpEl('h2',null,edit?'Change nickname':'Finish signing up'));box.appendChild(cpEl('p','figcap','Your nickname is what classmates see on the league table and in duels.'));
- const card=cpEl('div','cpCard');const [l,i]=cpFld('Nickname','text',edit&&CMP.prof?CMP.prof.nick:'','2 to 20 characters');i.maxLength=20;const out=cpEl('p','cpErr');
- const pre=localStorage.getItem('schwa_join')||localStorage.getItem('schwa_code')||'';const [lc,cc]=cpFld('Class code','text',pre,'From your invite');cc.autocapitalize='characters';
- card.append(l);if(!edit)card.append(lc);
- card.append(cpBtn(edit?'Save':'Continue','',async()=>{const n=i.value.trim();if(n.length<2){out.textContent='At least 2 characters.';return}
-  try{if(edit){const {error}=await CMP.sb.from('profiles').update({nick:n,updated_at:new Date().toISOString()}).eq('id',CMP.user.id);if(error)throw error;CMP.prof.nick=n}
-   else{const c=cc.value.trim().toUpperCase();if(!c){out.textContent='Type the class code from your invite.';return}
-    const {data,error}=await CMP.sb.rpc('register',{p_nick:n,p_code:c});if(error)throw error;
-    localStorage.removeItem('schwa_code');localStorage.removeItem('schwa_join');if(data&&data.group){CMP.g=data.group;S.cpG=data.group;save();CMP.msg='Welcome! You joined '+data.name+'.'}
-    await CMP.sb.from('profiles').update({pet:petOf()}).eq('id',CMP.user.id)}
-   CMP.view='duels';cpOpen()}catch(x){out.textContent=cpErr(x)}}),out);
- if(edit)card.appendChild(cpBtn('Cancel','alt sm',()=>{CMP.view='duels';cpRender()}));box.appendChild(card);setTimeout(()=>i.focus(),50)}
+function cpNickUI(box){box.appendChild(cpEl('h2',null,'Edit profile'));box.appendChild(cpEl('p','figcap','Your classmates see your nickname and your name.'));
+ const card=cpEl('div','cpCard');const [l1,rn]=cpFld('First and last name','text',CMP.prof.real_name||'');rn.maxLength=60;const [l2,nk]=cpFld('Nickname','text',CMP.prof.nick);nk.maxLength=20;const out=cpEl('p','cpErr');
+ const r=cpEl('div','row');r.style.gap='8px';r.append(cpBtn('Save','',async()=>{const real=rn.value.trim().replace(/\s+/g,' '),nick=nk.value.trim();if(!/\S+\s+\S+/.test(real)){out.textContent='Type your first and last name.';return}if(nick.length<2){out.textContent='The nickname needs at least 2 characters.';return}
+  try{const {error}=await CMP.sb.rpc('register',{p_nick:nick,p_real:real,p_code:''});if(error)throw error;CMP.prof.nick=nick;CMP.prof.real_name=real;CMP.view='duels';CMP.msg='Profile saved.';cpOpen()}catch(x){out.textContent=cpErr(x)}}),cpBtn('Cancel','alt',()=>{CMP.view='duels';cpRender()}));
+ card.append(l1,l2,r,out);box.appendChild(card);
+ if(!CMP.admin){const f=cpEl('div','cpFoot');box.appendChild(f);const k=cpBtn('I have the admin key','linkb',()=>{k.remove();const [l,i]=cpFld('Admin key','text','');const o=cpEl('p','cpErr');f.append(l,cpBtn('Become admin','alt sm',async()=>{try{const {error}=await CMP.sb.rpc('claim_admin',{p_code:i.value});if(error)throw error;CMP.admin=true;CMP.view='admin';CMP.msg='You’re the admin now.';cpRender()}catch(x){o.textContent=cpErr(x)}}),o)});f.appendChild(k)}}
 async function cpJoin(code,quiet){const {data,error}=await CMP.sb.rpc('join_group',{p_code:code});if(error)throw error;CMP.g=data.code;S.cpG=data.code;save();await cpLoadMe();if(!quiet)CMP.msg='You joined '+data.name+'.';CMP.view='duels'}
 function cpGroupUI(box,first){box.appendChild(cpEl('h2',null,first?'Join your class group':'Join or make a group'));
  const c1=cpEl('div','cpCard');c1.appendChild(cpEl('h3',null,'Join with a code'));c1.appendChild(cpEl('p','figcap','Ask whoever made the group for its code, or open their invite link.'));
@@ -2888,7 +2933,7 @@ function cpDetailUI(box,d){const D=CMP.data;const L=rankRes(D.res[d.id]||[]);
  box.appendChild(cpBtn('◂ All duels','alt sm',()=>{CMP.detail=null;cpRender()}));box.appendChild(cpEl('h2',null,esc(d.title)));
  box.appendChild(cpEl('p','figcap',(d.target?`${esc(cpNick(d.created_by))} vs ${esc(cpNick(d.target))}`:`${esc(cpNick(d.created_by))} challenged the group`)+' · '+esc(ago(d.created_at))));
  const t=cpEl('div','cpTable');L.forEach((r,i)=>{const row=cpEl('div','cpLRow'+(r.user_id===CMP.user.id?' me':''));row.appendChild(cpEl('span','cpRank r'+(i+1),String(i+1)));
-  const p=D.people[r.user_id];row.appendChild(cpPet(p&&p.pet,i===0?'happy':'ok'));row.appendChild(cpEl('span','cpName',esc(cpNick(r.user_id))));row.appendChild(cpEl('span','cpPts',`${r.correct}/${r.total} <small>${fmtMs(r.ms)}</small>`));t.appendChild(row)});box.appendChild(t);
+  const p=D.people[r.user_id];row.appendChild(cpPet(p&&p.pet,i===0?'happy':'ok'));row.appendChild(cpEl('span','cpName',cpNameH(r.user_id)));row.appendChild(cpEl('span','cpPts',`${r.correct}/${r.total} <small>${fmtMs(r.ms)}</small>`));t.appendChild(row)});box.appendChild(t);
  const left=(d.target?[d.created_by,d.target]:D.ids).filter(i=>!L.some(r=>r.user_id===i));if(left.length)box.appendChild(cpEl('p','figcap','Still to play: '+left.map(i=>esc(cpNick(i))).join(', ')));
  if(left.includes(CMP.user.id))box.appendChild(cpBtn('Play now ▸','',()=>cpPlayExisting(d)));
  if(d.created_by===CMP.user.id)box.appendChild(cpBtn('Delete this duel','alt sm cpDel',()=>confirmBox('Delete this duel?','Its results go too.',async()=>{try{const {error}=await CMP.sb.from('duels').delete().eq('id',d.id);if(error)throw error;CMP.detail=null;await cpLoadGroup()}catch(e){CMP.msg=cpErr(e)}cpRender()})))}
@@ -2896,23 +2941,54 @@ function cpWeekUI(box){const D=CMP.data;const ids=D.ids||[];const L=ids.map(i=>[
  const now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()+((8-now.getDay())%7||7));const days=Math.ceil((mon-now)/864e5);
  box.appendChild(cpEl('p','figcap',`Points are the XP you earn on Normal or Hard this week. The table resets on Monday (${days} day${days>1?'s':''} left), and the top 3 get a trophy.`));
  const t=cpEl('div','cpTable');let rk=0,prev=null;L.forEach(([u,p],i)=>{if(p!==prev){rk=i+1;prev=p}const row=cpEl('div','cpLRow'+(u===CMP.user.id?' me':''));row.appendChild(cpEl('span','cpRank'+(p>0?' r'+rk:''),String(rk)));
-  const pp=D.people[u];row.appendChild(cpPet(pp&&pp.pet,p>0?'happy':'sleepy'));row.appendChild(cpEl('span','cpName',esc(cpNick(u))));row.appendChild(cpEl('span','cpPts',`${p}<small> pts</small>`));t.appendChild(row)});
+  const pp=D.people[u];row.appendChild(cpPet(pp&&pp.pet,p>0?'happy':'sleepy'));row.appendChild(cpEl('span','cpName',cpNameH(u)));row.appendChild(cpEl('span','cpPts',`${p}<small> pts</small>`));t.appendChild(row)});
  box.appendChild(t);
  const LL=Object.entries(D.last).filter(([u,p])=>p>0&&D.people[u]).sort((a,b)=>b[1]-a[1]).slice(0,3);
  if(LL.length)box.appendChild(cpEl('p','figcap','Last week: '+LL.map(([u,p],i)=>`${ordinal(i+1)} ${esc(cpNick(u))} (${p})`).join(', ')))}
 function cpPeopleUI(box){const D=CMP.data,g=cpGroup();
  const inv=cpEl('div','cpCard cpInv');const link=location.origin+location.pathname+'?join='+g.code;
- inv.innerHTML=`<h3>${esc(g.name)}</h3><p>Group code <b class="cpCode">${esc(g.code)}</b></p><p class="figcap">Send the invite link to classmates. When they open it and sign in, they join this group.</p>`;
- inv.appendChild(cpBtn('Share invite link','',async()=>{try{if(navigator.share){await navigator.share({title:'Schwa: join '+g.name,text:'Join my phonetics group on Schwa',url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
+ inv.innerHTML=`<h3>${esc(g.name)}</h3><p>Group code <b class="cpCode">${esc(g.code)}</b></p><p class="figcap">People who already have an account join with this code or the group link. New people need an invite code from the admin${CMP.admin?' (that’s you: make one below)':''}.</p>`;
+ if(CMP.admin)inv.appendChild(cpBtn('Make an invite code for this group','alt',()=>{CMP.view='admin';CMP.aGroup=g.code;cpRender()}));
+ inv.appendChild(cpBtn('Share group link','',async()=>{try{if(navigator.share){await navigator.share({title:'Schwa: join '+g.name,text:'Join my phonetics group on Schwa',url:link});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(link);CMP.msg='Invite link copied.'}catch(e){CMP.msg='Invite link: '+link}cpRender()}));box.appendChild(inv);
  const grid=cpEl('div','cpPeople');(D.ids||[]).slice().sort((a,b)=>cpNick(a).localeCompare(cpNick(b))).forEach(i=>{const p=D.people[i];const pet=(p&&p.pet)||{};const rec=cpRecord(i);const tro=Object.values(pet.tro||{});
   const c=cpEl('div','cpPerson'+(i===CMP.user.id?' me':''));c.appendChild(cpPet(pet));
-  c.appendChild(cpEl('b',null,esc(cpNick(i))));c.appendChild(cpEl('small',null,`${esc(stageOf(+pet.xp||0).n)} · ${+pet.xp||0} XP`));
+  c.appendChild(cpEl('b',null,esc(cpNick(i))));if(cpReal(i))c.appendChild(cpEl('span','cpReal',esc(cpReal(i))));c.appendChild(cpEl('small',null,`${esc(stageOf(+pet.xp||0).n)} · ${+pet.xp||0} XP`));
   c.appendChild(cpEl('small',null,`Streak ${+pet.streak||0} · Duels won ${rec.w}/${rec.p}`));
   if(tro.length)c.appendChild(cpEl('small','cpTro',['1st','2nd','3rd'].map((n,k)=>{const m=tro.filter(x=>x===k+1).length;return m?`<span class="t${k+1}">${m}× ${n}</span>`:''}).join(' ')));
   grid.appendChild(c)});box.appendChild(grid);
  box.appendChild(cpBtn(g.owner===CMP.user.id?'Delete group':'Leave group','alt sm cpDel',()=>confirmBox(g.owner===CMP.user.id?'Delete '+g.name+'?':'Leave '+g.name+'?',g.owner===CMP.user.id?'Everyone is removed and its duels are deleted.':'You can rejoin with the code.',async()=>{
   try{const q=g.owner===CMP.user.id?CMP.sb.from('groups').delete().eq('code',g.code):CMP.sb.from('members').delete().eq('group_code',g.code).eq('user_id',CMP.user.id);const {error}=await q;if(error)throw error;CMP.g=null;CMP.view='duels';cpOpen()}catch(e){CMP.msg=cpErr(e);cpRender()}})))}
+
+/* ---------- admin: invite codes with a limited number of uses ---------- */
+const cpCodeGen=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=new Uint32Array(8);crypto.getRandomValues(r);r.forEach(x=>c+=a[x%a.length]);return c};
+const cpInvLink=c=>location.origin+location.pathname+'?invite='+c;
+async function cpShare(text,url){try{if(navigator.share){await navigator.share({title:'Schwa Study Pet',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+url);CMP.msg='Copied. Paste it into your group chat.'}catch(e){CMP.msg=text+' '+url}cpRender()}
+function cpAdminUI(box){box.appendChild(cpBtn('◂ Back','alt sm',()=>{CMP.view='duels';cpRender()}));box.appendChild(cpEl('h2',null,'Admin'));
+ const nc=cpEl('div','cpCard');nc.appendChild(cpEl('h3',null,'New invite code'));nc.appendChild(cpEl('p','figcap','Each code makes a set number of new accounts, then stops working. Pick a group and people who sign up with the code join it straight away.'));
+ const [lu,uses]=cpFld('How many people can use it','number',String(CMP.aUses||10));uses.min='1';uses.max='500';uses.inputMode='numeric';
+ const [ln,note]=cpFld('Note (only you see it)','text','','e.g. BA 3 classmates');note.maxLength=60;
+ nc.append(lu);nc.appendChild(cpEl('p','cpLbl','Join a group'));const gc=cpEl('div','cpChips');[['','No group'],...CMP.groups.map(g=>[g.code,g.name])].forEach(([k,n])=>gc.appendChild(cpBtn(n,(CMP.aGroup||'')===k?'sm':'alt sm',()=>{CMP.aGroup=k;CMP.aUses=uses.value;cpRender()})));nc.append(gc,ln);
+ const out=cpEl('p','cpErr');const mk=cpBtn('Make code','',async()=>{const n=parseInt(uses.value,10);if(!(n>=1&&n<=500)){out.textContent='Pick a number from 1 to 500.';return}mk.disabled=true;
+  try{let code,err;for(let t=0;t<3;t++){code=cpCodeGen();const {error}=await CMP.sb.from('invites').insert({code,max_uses:n,group_code:CMP.aGroup||null,note:note.value.trim()||null});err=error;if(!error||!/duplicate/i.test(error.message||''))break}
+   if(err)throw err;CMP.lastCode=code;CMP.msg='Code '+code+' made. Share it below.';cpRender()}catch(x){out.textContent=cpErr(x);mk.disabled=false}});nc.append(mk,out);box.appendChild(nc);
+ const list=cpEl('div');list.appendChild(cpEl('p','figcap','Loading codes…'));box.appendChild(list);
+ (async()=>{try{const sb=CMP.sb;const [iv,us,pr]=await Promise.all([sb.from('invites').select('*').order('created_at',{ascending:false}),sb.from('invite_uses').select('*'),sb.from('profiles').select('id,nick,real_name,updated_at')]);
+  if(iv.error)throw iv.error;const P={};(pr.data||[]).forEach(p=>P[p.id]=p);const U={};(us.data||[]).forEach(u=>(U[u.code]=U[u.code]||[]).push(u));list.innerHTML='';
+  list.appendChild(cpEl('h3','cpH','Invite codes'));if(!(iv.data||[]).length)list.appendChild(cpEl('p','figcap','No codes yet. Make one above.'));
+  (iv.data||[]).forEach(c=>{const left=c.max_uses-c.uses;const st=!c.active?'Turned off':left<=0?'Used up':left+' left';const row=cpEl('div','cpInvRow'+(c.code===CMP.lastCode?' new':'')+(!c.active||left<=0?' off':''));
+   const g=CMP.groups.find(x=>x.code===c.group_code);
+   row.innerHTML=`<div class="cpInvTop"><b class="cpCode">${esc(c.code)}</b><span class="cpInvSt">${esc(st)}</span></div><small>Used ${c.uses} of ${c.max_uses}${g?' · joins '+esc(g.name):''}${c.note?' · '+esc(c.note):''} · made ${esc(ago(c.created_at))}</small>`;
+   const who=(U[c.code]||[]).map(u=>{const p=P[u.user_id];return p?esc(p.real_name||p.nick)+(p.real_name?' ('+esc(p.nick)+')':''):'someone'});if(who.length)row.appendChild(cpEl('small',null,'Used by: '+who.join(', ')));
+   const r=cpEl('div','row');r.style.gap='6px';
+   if(c.active&&left>0)r.appendChild(cpBtn('Share','sm',()=>cpShare(`Join our phonetics game Schwa! Invite code: ${c.code}`,cpInvLink(c.code))));
+   r.appendChild(cpBtn(c.active?'Turn off':'Turn on','alt sm',async()=>{const {error}=await CMP.sb.from('invites').update({active:!c.active}).eq('code',c.code);if(error)CMP.msg=cpErr(error);cpRender()}));
+   r.appendChild(cpBtn('Delete','alt sm',()=>confirmBox('Delete code '+c.code+'?','Accounts already made with it stay.',async()=>{const {error}=await CMP.sb.from('invites').delete().eq('code',c.code);if(error)CMP.msg=cpErr(error);cpRender()})));
+   row.appendChild(r);list.appendChild(row)});
+  const ppl=Object.values(P).sort((a,b)=>(a.real_name||a.nick).localeCompare(b.real_name||b.nick));list.appendChild(cpEl('h3','cpH',`Everyone with an account (${ppl.length})`));
+  const ul=cpEl('div','cpTable');ppl.forEach(p=>{const r=cpEl('div','cpAcct');r.innerHTML=`<b>${esc(p.real_name||'(no name yet)')}</b><small>${esc(p.nick)}</small>`;ul.appendChild(r)});list.appendChild(ul)}
+ catch(e){list.innerHTML='';list.appendChild(cpEl('p','cpErr',esc(cpErr(e))))}})()}
 
 
 /* ---------- extra renderers ---------- */

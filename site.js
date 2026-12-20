@@ -5,7 +5,7 @@
  if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
  const C=window.SCHWA_CFG||{};if(!C.url||!C.key||!window.supabase)return;
  let sb;try{sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){return}
- window.SCHWA_SB=sb;
+ window.SCHWA_SB=sb;document.documentElement.classList.add('gating');
  const sess=sb.auth.getSession().then(r=>(r&&r.data&&r.data.session)||null).catch(()=>null);
  window.claude={use:async name=>{const s=await sess;if(!s)return null;const uid=s.user.id;
   if(name==='user')return{id:async()=>uid,me:async()=>({name:s.user.email||''})};
