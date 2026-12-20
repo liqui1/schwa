@@ -302,6 +302,16 @@ body[data-btn] button.socWho::before,body[data-btn] button.socWho::after{display
 @keyframes hrtBreak{0%{transform:translateX(0) scale(1.25);filter:none}20%{transform:translateX(-3px) rotate(-8deg)}40%{transform:translateX(3px) rotate(8deg)}60%{transform:translateX(-2px)}100%{transform:none}}
 @keyframes hrtPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.hearts.px .hrt.broke,.hearts.px .hrt.last{animation:none}}
+#petHome.yay{animation:yay .55s cubic-bezier(.3,1.5,.5,1)!important}
+@keyframes yay{0%{transform:none}22%{transform:translateY(2px) scale(1.12,.88)}52%{transform:translateY(-16px) scale(.94,1.08)}78%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+#petHome.oops{animation:oops .6s ease-out!important}
+@keyframes oops{0%{transform:none}20%{transform:translateY(4px) scale(1.06,.9)}35%{transform:translate(-3px,4px) scale(1.06,.9)}50%{transform:translate(3px,4px) scale(1.06,.9)}68%{transform:translate(-1px,2px)}100%{transform:none}}
+#petHome.sleeping{animation:breathe 3.2s ease-in-out infinite!important;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scale(1.035,.965)}}
+.ptc.drop{width:7px;height:10px;background:#8fd0ff;border:2px solid #3a6fa8;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;transform-origin:center}
+.petal{position:fixed;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:70% 0 70% 0;pointer-events:none;z-index:3000;box-shadow:0 0 0 1px rgba(58,20,48,.25);animation:petal 1.4s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes petal{0%{transform:translate(0,0) rotate(0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#petHome.yay,#petHome.oops,#petHome.sleeping{animation:none!important}.petal{display:none}}
 #battle.answered .kb{display:none}
 .set #btnSty{grid-column:2/-1;justify-self:start;justify-content:flex-start;display:flex;flex-wrap:wrap;gap:8px}
 .nw{white-space:nowrap}
@@ -1452,7 +1462,7 @@ const BDEF={Egg:'#ffbfa8',Baby:'#ffbfa8',Kid:'#ffbfa8',Teen:'#ffbfa8',Adult:'#ff
 const BCACHE=new Map();
 function blossomCanvas(o){o=o||{};const st=o.stage||stageOf(S.xp);const skin=o.skin!==undefined?o.skin:S.skin;
  const of=o.outfit||(o.acc!==undefined?(o.acc?{x:o.acc}:{}):(S.outfit||{}));
- const key=JSON.stringify([st.n,skin,of,o.mood||'',o.look||0,!!o.grey]);
+ const key=JSON.stringify([st.n,skin,of,o.mood||'',o.look||0,!!o.grey,!!o.blink]);
  const c=document.createElement('canvas');c.width=BN;c.height=BN;c.className='spr';const ctx=c.getContext('2d');
  let src=BCACHE.get(key);if(!src){src=drawBlossom(st,skin,of,o);if(BCACHE.size>300)BCACHE.clear();BCACHE.set(key,src)}
  ctx.drawImage(src,0,0);return c}
@@ -1476,7 +1486,7 @@ function drawBlossom(st,skin,of,o){
  const ey=Math.round(cy-ry*.25),gap={1:3,2:4,3:5,4:6,5:6}[gi],eh=gi<3?4:5,lk=o.look||0,md=o.mood||'happy';
  const eyesX=[cx-gap-2,cx+gap],fa=of.face;
  if(fa==='hearts'){eyesX.forEach(ex=>{G.pts('#ff4f86',[ex-1,ey],[ex,ey],[ex+2,ey],[ex+3,ey]);G.rect(ex-1,ey+1,ex+3,ey+1,'#ff4f86');G.rect(ex,ey+2,ex+2,ey+2,'#ff4f86');G.P(ex+1,ey+3,'#ff4f86');G.P(ex-1,ey,'#ffb3cb')})}
- else if(md==='sleepy'){eyesX.forEach(ex=>{G.pts(BE,[ex-1,ey+eh-3],[ex,ey+eh-2],[ex+1,ey+eh-2],[ex+2,ey+eh-2],[ex+3,ey+eh-3])})}
+ else if(md==='sleepy'||o.blink){eyesX.forEach(ex=>{G.pts(BE,[ex-1,ey+eh-3],[ex,ey+eh-2],[ex+1,ey+eh-2],[ex+2,ey+eh-2],[ex+3,ey+eh-3])})}
  else eyesX.forEach(ex0=>{const ex=ex0+lk;G.rect(ex,ey,ex+2,ey+eh-1,BE);G.rect(ex,ey,ex+1,ey+1,BW);G.P(ex+2,ey+eh-2,'#8a6a9a')});
  if(md==='sad')eyesX.forEach((ex,i)=>{G.line(ex-1,ey-2+(i?0:1),ex+3,ey-2+(i?1:0),BE)});
  for(const bx of [cx-gap-5,cx+gap+3]){G.rect(bx,ey+eh-1,bx+2,ey+eh,'#ff8fb0');G.P(bx,ey+eh-1,'#ffb3c9')}
@@ -2032,6 +2042,32 @@ function dropTreat(e){document.removeEventListener('pointermove',moveTreat);if(!
 {const ph=$('#petHome');ph.onclick=null;ph.style.touchAction='none';ph.style.cursor='grab';ph.addEventListener('pointerdown',onPetDown);ph.addEventListener('pointermove',onPetMove);ph.addEventListener('pointerup',onPetUp);ph.addEventListener('pointercancel',()=>{petting=false});
  const bw=$('#bowlSpot');bw.style.cursor='grab';bw.style.touchAction='none';bw.addEventListener('pointerdown',onBowlDown);bw.setAttribute('aria-label','Drag a treat to Schwa');}
 setInterval(()=>{if(!B&&isNight())redrawPet()},60000);
+/* ---------- Blossom comes alive: blinking, reacting to answers, sleepy breathing, petals when it grows ---------- */
+const CALM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function petReact(cls){const el=$('#petHome');if(!el)return;el.classList.remove('yay','oops','hop');void el.offsetWidth;el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})}
+/* blink every few seconds, sometimes twice */
+function petBlink(){const c=$('#petHome canvas');if(!c||asleep()||document.hidden||PETMOOD==='sleepy'||!c.offsetParent)return;
+ const ctx=c.getContext('2d'),keep=document.createElement('canvas');keep.width=c.width;keep.height=c.height;keep.getContext('2d').drawImage(c,0,0);
+ const shut=petCanvas({mood:petMood(),look:LOOK,blink:true});ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(shut,0,0);
+ setTimeout(()=>{if(c.isConnected){ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(keep,0,0)}},130)}
+(function blinkLoop(){setTimeout(()=>{petBlink();if(Math.random()<.2)setTimeout(petBlink,260);blinkLoop()},2600+Math.random()*3400)})();
+/* sleeping: slow breathing instead of bobbing */
+function petSleepClass(){const el=$('#petHome');if(el)el.classList.toggle('sleeping',asleep())}
+{const d0=drawPet;drawPet=function(m){d0(m);petSleepClass()}}
+{const r0=redrawPet;redrawPet=function(){r0();petSleepClass()}}
+/* answers: a happy hop with a heart, or a little droop with a sweat drop (never in tests and duels, where it would give the answer away) */
+{const a0=answer;answer=function(ok,given){const showIt=B&&!B.exam;const r=a0(ok,given);
+  if(showIt&&!CALM()){if(ok){petReact('yay');particle('♥','heart')}else{petReact('oops');particle('','drop')}}return r}}
+/* petals: a burst of petals around an element */
+function petalBurst(el,n){if(!el||CALM())return;const r=el.getBoundingClientRect();if(!r.width)return;const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ const cols=['#ff9cc2','#ffd3e4','#ffffff','#ffd34d','#e0679a'];
+ for(let i=0;i<(n||22);i++){const p=document.createElement('span');p.className='petal';const a=Math.random()*Math.PI*2,d=50+Math.random()*80;
+  p.style.left=cx+'px';p.style.top=cy+'px';p.style.background=cols[i%cols.length];p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',(Math.sin(a)*d+30)+'px');
+  p.style.setProperty('--r',(Math.random()*540-270)+'deg');p.style.animationDelay=(Math.random()*.15)+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),1700)}}
+/* when Blossom reaches a new stage: petals on the results screen, and again the next time you see it at home */
+{const f0=finish;finish=function(how){const s0=B&&B.stage0;const r=f0(how);try{const s1=stageOf(S.xp);if(s0&&s1!==s0){setTimeout(()=>petalBurst($('#resSpr'),28),250);S.petalSeen=s1.n;save()}}catch(e){}return r}}
+if(S.petalSeen===undefined){S.petalSeen=stageOf(S.xp).n}
+{const r0=refresh;refresh=function(){const r=r0.apply(this,arguments);try{const s=stageOf(S.xp).n;if(S.petalSeen!==s&&!B&&$('#home')&&!$('#home').classList.contains('hide')){S.petalSeen=s;save();setTimeout(()=>{petalBurst($('#petHome'),18);petReact('yay')},400)}}catch(e){}return r}}
 
 /* ---------- wardrobe: outfits, colours, themes, places ---------- */
 const SKINS={lavender:'#b9a7ff',mint:'#8fe0b0',sky:'#8fd0ff',pink:'#ff9cc0',peach:'#ffb38a',lemon:'#ffe17a',grey:'#c9c3d6',snow:'#f4f0ff',leaf:'#7fcf8f',cherry:'#ff7a7a',gold:'#ffb84d',teal:'#5fd6c4',violet:'#a67cff',ruby:'#ff6f91',ice:'#bfe9ff'};window.__SKINS=SKINS;
