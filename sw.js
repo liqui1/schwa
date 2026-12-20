@@ -1,5 +1,5 @@
 /* Offline support: keeps a copy of the game so it opens without signal. */
-const V='schwa-8830edf198';
+const V='schwa-0d179111e6';
 const FILES=["./", "index.html", "config.js", "data.js", "chapters.js", "words2.js", "theory.js", "chapters14.js", "chapters811.js", "handouts.js", "site.js", "supabase.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -313,6 +313,13 @@ body[data-btn] button.socWho::before,body[data-btn] button.socWho::after{display
 @keyframes petal{0%{transform:translate(0,0) rotate(0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#petHome.yay,#petHome.oops,#petHome.sleeping{animation:none!important}.petal{display:none}}
 .pstep.rev{border-color:#e8a23a;background:#fff6e6}.pstep.rev em{color:#b86e00}#clSlip{margin:8px 2px 14px;line-height:1.5}
+.ptGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button.ptk{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px!important;min-height:0}
+button.ptk b{font-size:1.05em}button.ptk small{font-weight:600;opacity:.8}button.ptk em{font-style:normal;font-size:.75em;opacity:.75}
+button.ptk:not(.on){background:#fff!important;color:var(--ink)!important}
+.set #tSize,.set #darkSet{grid-column:2/-1;justify-self:start;justify-content:flex-start;display:flex;flex-wrap:wrap;gap:8px}
+html.dark body{background-color:var(--bg)}
+html.dark .bubble{background:#fbfff5}
 #battle.answered .kb{display:none}
 .set #btnSty{grid-column:2/-1;justify-self:start;justify-content:flex-start;display:flex;flex-wrap:wrap;gap:8px}
 .nw{white-space:nowrap}
@@ -692,6 +699,7 @@ button.sm{font-size:10px;padding:6px 9px;min-height:34px;border-radius:10px}
 </style>
 <section id="prof" class="hide"><div id="profBody"></div></section>
 <section id="compete" class="hide"><div id="cpBody"></div></section>
+<section id="ptFocus" class="hide"><div id="ptBody"></div></section>
 <section id="trFocus" class="hide">
   <h2 data-ic="book" data-px="26">Transcription focus</h2>
   <p class="figcap">Choose the sounds you want to drill. Every question is built around one of them, and the sounds take turns, so with /θ/ and /æ/ you get a /θ/ word, then an /æ/ word, and so on.</p>
@@ -1021,6 +1029,114 @@ header#top{background:var(--bg)}
 }
 .keys button .kic canvas{width:24px;height:24px}
 .emptyst{display:flex;align-items:center;gap:14px;color:var(--dim)}.emptyst canvas{width:64px;height:64px;flex:none}
+/*DARK-START*/
+:where(html.dark) button.alt{background:var(--card)}
+:where(html.dark) .bubble{background:var(--card)}
+:where(html.dark) .meter{background:#2d3c23}
+:where(html.dark) .ccard{background:var(--card)}
+:where(html.dark) .tummy{background:var(--card)}
+:where(html.dark) .qcard{background:var(--card)}
+:where(html.dark) .opt.ok{background:#233f2e}
+:where(html.dark) #fb{background:var(--card,var(--card))}
+:where(html.dark) .chip.ok{background:#233f2e}
+:where(html.dark) .fuse{background:var(--card)}
+:where(html.dark) .splw{background:var(--card)}
+:where(html.dark) .sp2 i{background:#233f2e;color:#c8efde}
+:where(html.dark) .uk0{background:var(--card)}
+:where(html.dark) .uk2{background:var(--card)}
+:where(html.dark) .tri1{background:var(--card)}
+:where(html.dark) .cpMsg{background:var(--card)}
+:where(html.dark) .cpErr{color:#f1c8c6}
+:where(html.dark) .cpCard{background:var(--card)}
+:where(html.dark) .cpField input{background:var(--card)}
+:where(html.dark) .cpBadge{background:var(--card)}
+:where(html.dark) .cpRow{background:var(--card)}
+:where(html.dark) .cpLRow{background:var(--card)}
+:where(html.dark) .cpRank{background:#392832}
+:where(html.dark) .cpRank.r1{background:#635226}
+:where(html.dark) .cpRank.r2{background:#30353b}
+:where(html.dark) .cpPerson{background:var(--card)}
+:where(html.dark) .cpTro .t1{background:#635226}
+:where(html.dark) .cpTro .t2{background:#30353b}
+:where(html.dark) .cpInvRow{background:var(--card)}
+:where(html.dark) .cpAcct{background:var(--card)}
+:where(html.dark) .ava{background:var(--card)}
+:where(html.dark) .ava.pet{background:#42192a}
+:where(html.dark) .socRow{background:var(--card)}
+:where(html.dark) .socSearch{background:var(--card)}
+:where(html.dark) .ptc.drop{background:#203d53}
+:where(html.dark) .pstep.rev{background:#43341a}
+:where(html.dark) button.ptk:not(.on){background:var(--card)!important}
+:where(html.dark) .sy.o{background:#1a3145}
+:where(html.dark) .sy.p{background:#4f421e}
+:where(html.dark) .sy.c{background:#441a2a}
+:where(html.dark) .wsp1{background:var(--card)}
+:where(html.dark) .sfx1.k0{background:#431928}
+:where(html.dark) .sfx1.k1{background:#192f42}
+:where(html.dark) .sfx1.k2{background:#2a411d}
+:where(html.dark) .unext .ugo{background:var(--card)}
+:where(html.dark) .card{background:var(--card)}
+:where(html.dark) .sheet{background:var(--card)}
+:where(html.dark) .note{background:var(--card)}
+:where(html.dark) .wi{background:var(--card)}
+:where(html.dark) .vcfig{background:var(--card)}
+:where(html.dark) .vcinfo{background:var(--card)}
+:where(html.dark) .panel{background:var(--card)}
+:where(html.dark) .pcard{background:var(--card)}
+:where(html.dark) .tsec{background:var(--card)}
+:where(html.dark) .tog button{background:var(--card)}
+:where(html.dark) .vs.cl{background:#3d3137}
+:where(html.dark) .vs.fr{background:repeating-linear-gradient(90deg,#203d53 0 3px,#1b3348 3px 6px)}
+:where(html.dark) .vs.as{background:repeating-linear-gradient(45deg,#4d1d2c 0 4px,var(--rose) 4px 8px)}
+:where(html.dark) .vs.vo{background:repeating-linear-gradient(90deg,#2a503a 0 2px,#244430 2px 5px)}
+:where(html.dark) .abar .cl{background:#3d3137}
+:where(html.dark) .abar .fr{background:repeating-linear-gradient(90deg,#203d53 0 3px,#1b3348 3px 6px)}
+:where(html.dark) .mix1{background:var(--card)}
+:where(html.dark) .tip{background:#463d1b}
+:where(html.dark) .flip .fside{background:var(--card)}
+:where(html.dark) .flip .back{background:#40182c}
+:where(html.dark) .fcprog{background:var(--card)}
+:where(html.dark) #sheet{background:var(--card)}
+:where(html.dark) .cc td{background:var(--card)}
+:where(html.dark) .cch.good{background:#233f2e}
+:where(html.dark) .cch.bad{background:#441a28}
+:where(html.dark) .stat{background:var(--card)}
+:where(html.dark) .pstep{background:var(--card)}
+:where(html.dark) .pstep.done{background:#203c2c}
+:where(html.dark) .cch.learn{background:#463d1b}
+:where(html.dark) .tcard{background:var(--card)}
+:where(html.dark) .stepup{background:#203c2c}
+:where(html.dark) .acRow{background:var(--card)}
+:where(html.dark) .btnlike{background:var(--card)}
+:where(html.dark) .dtyp input{background:var(--card)}
+:where(html.dark) .dtp{background:var(--card)}
+:where(html.dark) .dtp.ok{background:#203c2c}
+:where(html.dark) .dtp.no{background:#421924}
+:where(html.dark) .trc{background:var(--card)}
+:where(html.dark) .trk{background:var(--card)}
+:where(html.dark) .wit{background:var(--card)}
+:where(html.dark) .sw{border:4px solid #4c4c4c}
+:where(html.dark) .box{background:var(--card)}
+:where(html.dark) .iconbtn{background:var(--card)}
+:where(html.dark) .keys button.on{background:var(--card)}
+:where(html.dark) .tile{background:var(--card)}
+:where(html.dark) .pv{background:var(--card)}
+:where(html.dark) .pth .pm{background:#2d3c23}
+:where(html.dark) .les{background:var(--card)}
+:where(html.dark) .game{background:var(--card)}
+:where(html.dark) .meTop{background:var(--card)}
+:where(html.dark) .set{background:var(--card)}
+:where(html.dark) #findQ{background:var(--card)}
+:where(html.dark) .jump button{background:var(--card)}
+:where(html.dark) .tile.main>canvas.ic{background:var(--card)}
+:where(html.dark) .game.feat{background:var(--card)}
+@media (max-width:899px){:where(html.dark) #dock button.on .kic{background:var(--card)}}
+:where(html.dark) body[data-btn="candy"] button.alt,:where(html.dark) body[data-btn="candy"] .opt,:where(html.dark) body[data-btn="candy"] .tog button:not(.on){background:linear-gradient(180deg,var(--card) 0%,var(--card) 55%,#401d2d 100%)!important}
+:where(html.dark) body[data-btn="candy"] .tile,:where(html.dark) body[data-btn="candy"] .opt{background:linear-gradient(180deg,var(--card) 0%,var(--card) 60%,#401b2a 100%)!important}
+:where(html.dark) body[data-btn="candy"] button.say{background:linear-gradient(180deg,var(--card) 0%,#441a2c 100%)!important}
+:where(html.dark) body[data-btn="patch"] button.alt,:where(html.dark) body[data-btn="patch"] .opt,:where(html.dark) body[data-btn="patch"] .tile,:where(html.dark) body[data-btn="patch"] .tog button:not(.on){background:#413219!important;outline:2px dashed #6a2f47}
+:where(html.dark) body[data-btn="flat"] button.alt,:where(html.dark) body[data-btn="flat"] .opt,:where(html.dark) body[data-btn="flat"] .tile,:where(html.dark) body[data-btn="flat"] .tog button:not(.on){background:var(--card)!important;border-color:var(--line,#663348)!important}
+/*DARK-END*/
 </style>
 <script src="supabase.js"></script><script src="config.js"></script><script src="site.js"></script>
 <script src="data.js"></script>
@@ -2788,6 +2904,29 @@ body[data-btn="flat"] #dock button,body[data-btn="flat"] .keys button{border:0!i
 function applyBtn(){document.body.dataset.btn=S.bstyle||'bevel';const el=$('#btnSty');if(!el)return;el.innerHTML=BSTY.map(([k,n])=>`<button type="button" data-b="${k}" class="${(S.bstyle||'bevel')===k?'on':''}" aria-pressed="${(S.bstyle||'bevel')===k}">${n}</button>`).join('');
  el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.bstyle=b.dataset.b;save();applyBtn()})}
 applyBtn();{const r0=refresh;refresh=function(){r0.apply(this,arguments);applyBtn()}}
+/* ---------- Appearance: night pink dark mode (auto / light / dark) and text size ---------- */
+const NIGHT={bg:'#1c1018',pale:'#261520',pale2:'#211219',rose:'#2f1b28',card:'#2a1823',line:'#4a2c3e',ink:'#f5dbe7',dim:'#c29db0',
+ pink:'#ff6f9a',green:'#4fcf8f','t-trans':'#172838','b-trans':'#4f9fd6','t-vow':'#14301f','b-vow':'#4fb07e','t-cons':'#36220f','b-cons':'#d98a3e',
+ 't-phon':'#3a1726','b-phon':'#e06a98','t-rev':'#362c0f','b-rev':'#d9a92e','t-me':'#251f3a','b-me':'#8a78d6'};
+const NIGHT_PINK={mag:'#d94a8c',mag2:'#ff86b8'};
+const nightVars=()=>Object.assign({},NIGHT,(S.theme||'pink')==='pink'?NIGHT_PINK:{});
+const TSIZES=[['s','Small',.9],['m','Normal',1],['l','Large',1.15],['xl','Extra large',1.3]];
+const darkMQ=(()=>{try{return matchMedia('(prefers-color-scheme: dark)')}catch(e){return null}})();
+const isDark=()=>S.dark==='dark'||((S.dark||'auto')==='auto'&&!!(darkMQ&&darkMQ.matches));
+function applyLook(){const root=document.documentElement,d=isDark();root.classList.toggle('dark',d);root.style.colorScheme=d?'dark':'light';
+ if(d)Object.entries(nightVars()).forEach(([k,v])=>root.style.setProperty('--'+k,v));
+ const z=(TSIZES.find(t=>t[0]===(S.tsize||'m'))||TSIZES[1])[2];root.style.zoom=z===1?'':String(z);
+ try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#1c1018':'#c0306e'}catch(e){}renderLook()}
+/* the theme sets light colours; dark mode lays the night colours over them */
+{const t0=applyTheme;applyTheme=function(){t0();if(isDark())Object.entries(nightVars()).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v))}}
+if(darkMQ){try{darkMQ.addEventListener('change',()=>{if((S.dark||'auto')==='auto'){applyTheme();applyLook()}})}catch(e){}}
+function lookRow(id,title,sub,opts,cur,set){let row=$('#'+id+'Row');const anchor=$('#btnSty')&&$('#btnSty').closest('.set');if(!anchor)return;
+ if(!row){row=document.createElement('div');row.className='set';row.id=id+'Row';row.innerHTML=`<div><b>${title}</b><small>${sub}</small></div><div class="tog seg wrap" id="${id}" role="group" aria-label="${title}"></div>`;anchor.after(row)}
+ const box=$('#'+id);box.innerHTML='';opts.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.className=cur===k?'on':'';b.setAttribute('aria-pressed',cur===k);b.onclick=()=>{set(k);save();applyTheme();applyLook()};box.appendChild(b)})}
+function renderLook(){lookRow('tSize','Text size','Makes everything bigger or smaller.',TSIZES.map(t=>[t[0],t[1]]),S.tsize||'m',k=>S.tsize=k);
+ lookRow('darkSet','Dark mode','Auto follows your phone. Night colours are easier in the dark.',[['auto','Auto'],['light','Light'],['dark','Dark']],S.dark||'auto',k=>S.dark=k)}
+{const r0=renderMe;renderMe=function(){r0();renderLook()}}
+applyTheme();applyLook();
 /* ---------- Learn tab: segments + up next ---------- */
 function lSeg(k){const el=$('#learnT');if(!el)return;S.lseg=k;el.dataset.seg=k;el.querySelectorAll('[data-lseg]').forEach(b=>{const on=b.dataset.lseg===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});renderUpNext()}
 function grpZ(g){return ZONES.filter(z=>(/^ch\d/.test(z.id)?'roach':'course')===g)}
@@ -2801,6 +2940,100 @@ function renderUpNext(){const el=$('#lNext');if(!el)return;const g=S.lseg||'cour
  const b=el.firstChild;b.prepend(icon(ZIC[z.id][0],48));b.onclick=()=>openBook(z)}
 document.querySelectorAll('[data-lseg]').forEach(b=>b.onclick=()=>{lSeg(b.dataset.lseg);save();scrollTo(0,0)});
 {const r0=renderLearnTab;renderLearnTab=function(){r0();lSeg(S.lseg||'course')}}
+/* ---------- Polish trap mode: the pronunciation slips Polish speakers typically make in English ---------- */
+/* Each trap: words as [word, correct BrE phonemic transcription, three Polish-style wrong versions]
+   and, for allophone traps, narrow-transcription questions as [question, answer, [3 wrong], explanation]. */
+const PTRAPS=[
+ {id:'th',name:'θ ð',sub:'think, this, brother',why:'Polish has no /θ/ or /ð/, so they slip into /t d/, /f v/ or /s z/. English /θ ð/ are dental fricatives: tongue tip lightly between or behind the teeth, air flowing gently through (no hiss, unlike /s/).',
+  w:[['think','θɪŋk',['tɪŋk','fɪŋk','sɪŋk']],['three','θriː',['triː','friː','sriː']],['thin','θɪn',['tɪn','fɪn','sɪn']],['thank','θæŋk',['tæŋk','sæŋk','fæŋk']],
+   ['thought','θɔːt',['tɔːt','fɔːt','sɔːt']],['both','bəʊθ',['bəʊt','bəʊf','bəʊs']],['mouth','maʊθ',['maʊt','maʊs','maʊf']],['bath','bɑːθ',['bɑːt','bɑːs','bɑːf']],
+   ['truth','truːθ',['truːt','truːf','truːs']],['this','ðɪs',['dɪs','zɪs','vɪs']],['they','ðeɪ',['deɪ','zeɪ','veɪ']],['there','ðeə',['deə','zeə','veə']],
+   ['brother','ˈbrʌðə',['ˈbrʌdə','ˈbrʌvə','ˈbrʌzə']],['weather','ˈweðə',['ˈwedə','ˈwezə','ˈwevə']],['other','ˈʌðə',['ˈʌdə','ˈʌzə','ˈʌvə']],
+   ['with','wɪð',['wɪd','wɪz','wɪt']],['breathe','briːð',['briːd','briːz','briːθ']],['clothes','kləʊðz',['kləʊdz','kləʊts','kləʊθs']]]},
+ {id:'dev',name:'Final devoicing',sub:'bad, dog, leave',why:'Polish devoices consonants at the end of a word (Polish "chleb" ends in [p]). English keeps final /b d ɡ v ð z ʒ dʒ/ as voiced phonemes; they may lose some voicing, but the vowel before them stays longer, and bad ≠ bat.',
+  w:[['bad','bæd',['bæt','bet','bʌt']],['dog','dɒɡ',['dɒk','dɔːk','dʌk']],['bag','bæɡ',['bæk','bek','beɡ']],['leave','liːv',['liːf','lɪf','lɪv']],
+   ['eyes','aɪz',['aɪs','eɪs','ajs']],['rise','raɪz',['raɪs','rɪz','rajs']],['edge','edʒ',['etʃ','eʃ','eɪdʒ']],['prize','praɪz',['praɪs','prɪz','prajs']],
+   ['love','lʌv',['lʌf','lɒv','lʊv']],['believe','bɪˈliːv',['bɪˈliːf','bɪˈlɪv','bɪˈlɪf']],['judge','dʒʌdʒ',['dʒʌtʃ','tʃʌtʃ','dʒʊdʒ']],['his','hɪz',['hɪs','hiːs','xɪs']],
+   ['nose','nəʊz',['nəʊs','nɒs','nɔːs']],['food','fuːd',['fuːt','fʊt','fʊd']],['big','bɪɡ',['bɪk','biːk','bʊk']],['five','faɪv',['faɪf','fɪv','fɪf']]]},
+ {id:'vow',name:'Vowel length & quality',sub:'ship–sheep, bad–bed–bud',why:'Polish has six vowels and no length contrast, so English pairs like /ɪ/–/iː/, /æ/–/e/–/ʌ/, /ʊ/–/uː/ and /ɒ/–/ɔː/ merge. Length and tongue position both matter: sheep is longer and closer than ship.',
+  w:[['ship','ʃɪp',['ʃiːp','ʃip','ʃep']],['sheep','ʃiːp',['ʃɪp','ʃip','ʃɪːp']],['sit','sɪt',['siːt','sit','set']],['seat','siːt',['sɪt','sit','sɪːt']],
+   ['cat','kæt',['ket','kʌt','kɑːt']],['bed','bed',['bæd','bɪd','beɪd']],['bud','bʌd',['bæd','bɒd','bɑːd']],['man','mæn',['men','mʌn','mɑːn']],['cup','kʌp',['kæp','kɒp','kɑːp']],
+   ['full','fʊl',['fuːl','fɔːl','fʌl']],['fool','fuːl',['fʊl','fɔːl','fəʊl']],['cot','kɒt',['kɔːt','kəʊt','kʌt']],['caught','kɔːt',['kɒt','kəʊt','kaʊt']],
+   ['heart','hɑːt',['hʌt','hæt','hɑːrt']],['bird','bɜːd',['bɪrd','bɜːrd','berd']],['work','wɜːk',['wɔːk','wɜːrk','vɜːk']],['walk','wɔːk',['wɔːlk','wɒk','wɜːk']]]},
+ {id:'weak',name:'Weak forms & schwa',sub:'banana, about, to, of',why:'Polish pronounces every vowel fully, as it is spelt. English reduces unstressed syllables and grammar words to /ə/ (or /ɪ/), so about is /əˈbaʊt/ and of in "a cup of tea" is /əv/.',
+  w:[['banana','bəˈnɑːnə',['bæˈnɑːnæ','bɑːˈnɑːnɑː','bəˈnænə']],['today','təˈdeɪ',['teˈdeɪ','tuːˈdeɪ','tɒˈdeɪ']],['potato','pəˈteɪtəʊ',['pɒˈteɪtɒ','pəʊˈtɑːtəʊ','pɒˈtætəʊ']],
+   ['about','əˈbaʊt',['æˈbaʊt','ʌˈbaʊt','ɑːˈbaʊt']],['chocolate','ˈtʃɒklət',['ˈtʃɒkəleɪt','ˈʃɒkɒlɑːt','ˈtʃɒkəlɒt']],['comfortable','ˈkʌmftəbl̩',['ˈkʌmfɔːteɪbl̩','ˈkɒmfɔːtəbl̩','ˈkʌmfɔːtɑːbl̩']],
+   ['problem','ˈprɒbləm',['ˈprɔːblem','ˈprɒbliːm','ˈprɒblʌm']],['photograph','ˈfəʊtəɡrɑːf',['ˈfɒtɒɡrɑːf','ˈfəʊtəʊɡræf','ˈfɒtəɡræf']],['Saturday','ˈsætədeɪ',['ˈsætɜːdeɪ','ˈsætʊdeɪ','ˈsætɑːdeɪ']],
+   ['England','ˈɪŋɡlənd',['ˈenɡlænd','ˈɪŋɡlænd','ˈeŋlənd']]],
+  n:[['“a cup of tea”: how is "of" normally pronounced?','əv',['ɒv','ɒf','ɔːf'],'Unstressed "of" takes its weak form /əv/; /ɒv/ is the strong form, used when stressed or at the end ("What is it made of?").'],
+   ['“I want to go”: how is "to" normally pronounced?','tə',['tuː','tʊ','tɒ'],'Before a consonant, unstressed "to" is /tə/. The strong form /tuː/ is for stress or the end of a sentence.'],
+   ['“This is for you”: how is "for" normally pronounced?','fə',['fɔː','fɔːr','fɒ'],'Unstressed "for" is /fə/ in RP (/fər/ before a vowel: "for ever"); /fɔː/ is the strong form.'],
+   ['“It was late”: how is "was" normally pronounced?','wəz',['wɒz','wɔːz','vɒs'],'Unstressed "was" is /wəz/. The strong form /wɒz/ appears in "Yes, it was."'],
+   ['“I can swim”: how is "can" normally pronounced?','kən',['kæn','kɑːn','ken'],'Unstressed "can" is /kən/. The negative "can\'t" keeps a full vowel: /kɑːnt/.'],
+   ['“Look at me”: how is "at" normally pronounced?','ət',['æt','et','ɑːt'],'Unstressed "at" is /ət/; the strong form /æt/ is for stress or the end ("What are you looking at?").'],
+   ['“a letter from Ann”: how is "from" normally pronounced?','frəm',['frɒm','frʌm','frɔːm'],'Unstressed "from" is /frəm/; the strong form is /frɒm/.'],
+   ['“the book”: how is "the" normally pronounced before a consonant?','ðə',['ðiː','də','ðe'],'Before a consonant "the" is /ðə/; before a vowel it is /ði/ ("the apple").']]},
+ {id:'ng',name:'ŋ vs ŋɡ',sub:'singer–finger, sing',why:'Polish always pronounces a /ɡ/ or /k/ after the "n" sound in "ng". In English, /ŋ/ stands alone at the end of a word and before suffixes like -er and -ing (singer, singing); /ŋɡ/ is only inside a root (finger, hungry, English) and in the comparative and superlative of long, strong, young (longer, longest).',
+  w:[['singer','ˈsɪŋə',['ˈsɪŋɡə','ˈsɪnɡə','ˈsɪŋkə']],['finger','ˈfɪŋɡə',['ˈfɪŋə','ˈfɪnɡə','ˈfɪŋkə']],['longer','ˈlɒŋɡə',['ˈlɒŋə','ˈlɒnɡə','ˈlɔːŋɡə']],
+   ['sing','sɪŋ',['sɪŋɡ','sɪŋk','sɪn']],['thing','θɪŋ',['θɪŋk','θɪŋɡ','tɪŋk']],['hanger','ˈhæŋə',['ˈhæŋɡə','ˈhænɡə','ˈhæŋkə']],['hungry','ˈhʌŋɡri',['ˈhʌŋri','ˈhʌnɡri','ˈhʌŋkri']],
+   ['English','ˈɪŋɡlɪʃ',['ˈɪŋlɪʃ','ˈenɡlɪʃ','ˈɪŋklɪʃ']],['singing','ˈsɪŋɪŋ',['ˈsɪŋɡɪŋɡ','ˈsɪŋɡɪŋ','ˈsɪŋɪŋk']],['young','jʌŋ',['jʌŋɡ','jʌŋk','jɒŋ']],
+   ['younger','ˈjʌŋɡə',['ˈjʌŋə','ˈjʌnɡə','ˈjʌŋkə']],['wrong','rɒŋ',['rɒŋɡ','rɒŋk','rɔːŋ']],['language','ˈlæŋɡwɪdʒ',['ˈlæŋwɪdʒ','ˈlenɡwɪdʒ','ˈlæŋɡweɪdʒ']],['ringing','ˈrɪŋɪŋ',['ˈrɪŋɡɪŋ','ˈrɪŋɡɪŋɡ','ˈrɪŋkɪŋk']]]},
+ {id:'wv',name:'w vs v',sub:'wine–vine, west–vest',why:'Polish "w" is /v/, so English /w/ often comes out as [v]. /w/ is a labial-velar approximant: rounded lips, back of the tongue raised, no contact with the teeth. /v/ is labiodental: top teeth on the bottom lip.',
+  w:[['wine','waɪn',['vaɪn','wɪn','vɪn']],['vine','vaɪn',['waɪn','vɪn','wɪn']],['west','west',['vest','wɪst','wiːst']],['vest','vest',['west','fest','vist']],
+   ['wet','wet',['vet','wɪt','wæt']],['very','ˈveri',['ˈweri','ˈwæri','ˈværi']],['we','wiː',['viː','wɪ','weɪ']],['wall','wɔːl',['vɔːl','wɒl','vɒl']],
+   ['vowel','ˈvaʊəl',['ˈwaʊəl','ˈvaʊel','ˈvɒwel']],['wave','weɪv',['veɪv','weɪf','wæv']],['wolf','wʊlf',['vʊlf','wɒlf','vɒlk']],['view','vjuː',['wjuː','fjuː','vuː']],
+   ['always','ˈɔːlweɪz',['ˈɔːlveɪz','ˈɒlweɪs','ˈælweɪz']],['away','əˈweɪ',['əˈveɪ','æˈweɪ','əˈwaɪ']]]},
+ {id:'asp',name:'Aspiration',sub:'pin [pʰ] vs spin [p]',why:'Polish /p t k/ are never aspirated. English /p t k/ at the start of a stressed syllable come with a puff of air: [pʰ tʰ kʰ]. After /s/ in the same syllable (spin, stop, skin) there is no aspiration. Phonemic transcription does not show it; narrow transcription does.',
+  n:[['Which word has an aspirated [pʰ]?','pin',['spin','spot','sprint'],'/p/ is aspirated at the start of a stressed syllable: pin [pʰɪn]. After /s/ it is not: spin [spɪn].'],
+   ['Narrow transcription of "pin"?','[pʰɪn]',['[pɪn]','[bɪn]','[pʰiːn]'],'Word-initial /p/ before a stressed vowel is aspirated: [pʰɪn].'],
+   ['Narrow transcription of "spin"?','[spɪn]',['[spʰɪn]','[sbɪn]','[spʰiːn]'],'After /s/, /p t k/ lose their aspiration: [spɪn].'],
+   ['Narrow transcription of "top"?','[tʰɒp]',['[tɒp]','[dɒp]','[tʰɔːp]'],'Stressed syllable-initial /t/ is aspirated: [tʰɒp].'],
+   ['In which word is /k/ NOT aspirated?','skin',['kin','cool','key'],'After /s/ in the same syllable /k/ is unaspirated: skin [skɪn], but kin [kʰɪn].'],
+   ['Why is the /t/ in "stop" not aspirated?','It comes after /s/ in the same syllable',['It is at the end of the word','It is voiced','It comes before a vowel'],'English /p t k/ are unaspirated after /s/ in the same syllable: stop [stɒp].'],
+   ['Narrow transcription of "kit"?','[kʰɪt]',['[kɪt]','[ɡɪt]','[kʰiːt]'],'/k/ at the start of a stressed syllable is aspirated: [kʰɪt].'],
+   ['Which pair shows aspirated vs unaspirated /t/?','tar [tʰɑː] – star [stɑː]',['tar [tɑː] – star [stʰɑː]','tar [dɑː] – star [stɑː]','tar [tʰɑː] – star [stʰɑː]'],'Aspirated at the start of the word, unaspirated after /s/: [tʰɑː] vs [stɑː].']]},
+ {id:'lr',name:'Dark l & English r',sub:'feel [ɫ], car /kɑː/',why:'Polish l is always clear and Polish r is trilled or tapped and always pronounced. In RP, /l/ before a consonant or a pause is dark [ɫ] and before a vowel it is clear; /r/ is only pronounced before a vowel (RP is non-rhotic): car /kɑː/, but red /red/.',
+  w:[['car','kɑː',['kɑːr','kær','kʌr']],['more','mɔː',['mɔːr','mɒr','məʊr']],['park','pɑːk',['pɑːrk','pærk','pʌrk']],['here','hɪə',['hɪər','hiːr','hɪr']],
+   ['four','fɔː',['fɔːr','fʊr','fɒr']],['door','dɔː',['dɔːr','dɒr','dəʊr']],['hard','hɑːd',['hɑːrd','hærd','hɑːt']],['water','ˈwɔːtə',['ˈwɔːtər','ˈvɔːtə','ˈwɒtɜː']],
+   ['bird','bɜːd',['bɜːrd','bɪrd','berd']],['sure','ʃʊə',['ʃʊər','ʃuːr','ʃʊr']]],
+  n:[['Which word has a dark [ɫ]?','feel',['leaf','light','look'],'/l/ before a pause is dark: feel [fiːɫ]. Before a vowel it is clear: leaf [liːf].'],
+   ['Narrow transcription of "milk"?','[mɪɫk]',['[mɪlk]','[miːɫk]','[mɪwk]'],'Before a consonant /l/ is dark: [mɪɫk].'],
+   ['Narrow transcription of "little"?','[ˈlɪtɫ̩]',['[ˈɫɪtɫ̩]','[ˈlɪtl̩]','[ˈɫɪtl̩]'],'The first /l/ is before a vowel, so clear; the syllabic /l/ at the end is dark: [ˈlɪtɫ̩].'],
+   ['In RP, in which word is the letter r pronounced as /r/?','red',['car','hard','more'],'RP pronounces /r/ only before a vowel: red /red/, but car /kɑː/, hard /hɑːd/, more /mɔː/.'],
+   ['Which /l/ is clear (not dark)?','the l in "look"',['the l in "ball"','the l in "help"','the l in "milk"'],'Before a vowel /l/ is clear; before a consonant or a pause it is dark.']]}
+];
+/* other forms dictionaries accept, so they count as right too */
+const PTALT={Saturday:['ˈsætədi'],comfortable:['ˈkʌmfətəbl̩','ˈkʌmftəbəl','ˈkʌmfətəbəl'],chocolate:['ˈtʃɒkələt','ˈtʃɒklɪt','ˈtʃɒkəlɪt'],problem:['ˈprɒblɪm','ˈprɒblem'],photograph:['ˈfəʊtəɡræf'],clothes:['kləʊz'],with:['wɪθ'],always:['ˈɔːlwɪz','ˈɔːlwəz'],sure:['ʃɔː'],believe:['bəˈliːv']};
+/* the game's own word list wins where it has the word (keeps transcriptions consistent everywhere) */
+const ptRight=(w,tr)=>{const e=W.find(x=>x.w===w);return e?e.tr:tr};
+function ptQ(trap,fmt){const T=PTRAPS.find(t=>t.id===trap);const nw=(T.w||[]).length,nn=(T.n||[]).length;
+ const useN=nn&&(!nw||(fmt!=='type'&&Math.random()<nn/(nw+nn)));
+ if(useN){const it=T.n[deck('ptn'+trap,T.n.map((_,i)=>i))];const sl=x=>trap==='weak'?'/'+x+'/':x;return Object.assign(mc('pt'+trap+'n'+T.n.indexOf(it),'Polish trap · '+T.name+': '+it[0],sl(it[1]),it[2].map(sl),it[3]+' '+T.why),{ptrap:trap})}
+ const it=T.w[deck('ptw'+trap,T.w.map((_,i)=>i))];const [w,tr0,wr]=it;const tr=ptRight(w,tr0);
+ const alts=[...((D.alt&&D.alt[w])||[]),...(PTALT[w]||[])];const say=w;
+ if(fmt==='type'||(fmt!=='pick'&&Math.random()<.4))return{t:'typ',id:'pt'+trap+'t'+w,q:`Polish trap · ${T.name}: transcribe "${w}" (British, phonemic).`,a:[tr,...alts],say,ptrap:trap,x:`/${tr}/. ${T.why}`};
+ const wrongs=wr.filter(x=>norm(x)!==norm(tr)&&!alts.some(a=>norm(a)===norm(x)));
+ return Object.assign(mc('pt'+trap+'p'+w,`Polish trap · ${T.name}: which is the right British transcription of "${w}"?`,'/'+tr+'/',wrongs.map(x=>'/'+x+'/'),`/${tr}/. ${T.why}`),{say,ptrap:trap})}
+const ptS=()=>{S.ptf=S.ptf||{sel:PTRAPS.map(t=>t.id),fmt:'both',st:{}};return S.ptf};
+function ptBuild(){const P=ptS();const sel=P.sel.length?P.sel:PTRAPS.map(t=>t.id);const qs=[];
+ for(let i=0;i<10;i++){const tr=sel[i%sel.length];try{qs.push(ptQ(tr,P.fmt))}catch(e){}}return shuf(qs)}
+function ptStart(){R=Math.random;start({kind:'arc',arc:'ptrap',title:'Polish traps',qs:ptBuild(),again:ptStart})}
+{const a0=answer;answer=function(ok,given){try{const q=B&&B.q;if(q&&q.ptrap&&!B.lock&&!B.exam){const P=ptS(),st=P.st[q.ptrap]=P.st[q.ptrap]||{c:0,w:0};ok?st.c++:st.w++}}catch(e){}return a0(ok,given)}}
+function renderPT(){const P=ptS();const box=$('#ptBody');box.innerHTML='';
+ box.appendChild(Object.assign(document.createElement('p'),{className:'figcap',textContent:'The slips Polish speakers typically make in English. Pick the traps to practise.'}));
+ const g=document.createElement('div');g.className='ptGrid';PTRAPS.forEach(t=>{const st=P.st[t.id]||{c:0,w:0},n=st.c+st.w;const b=document.createElement('button');b.type='button';b.className='ptk'+(P.sel.includes(t.id)?' on':'');b.setAttribute('aria-pressed',P.sel.includes(t.id));
+  b.innerHTML=`<b>${ipa(t.name)}</b><small>${ipa(t.sub)}</small><em>${n?Math.round(100*st.c/n)+'% right · '+n+' answered':'not tried yet'}</em>`;
+  b.onclick=()=>{const i=P.sel.indexOf(t.id);if(i>=0)P.sel.splice(i,1);else P.sel.push(t.id);save();renderPT()};g.appendChild(b)});box.appendChild(g);
+ const r=document.createElement('div');r.className='row';r.style.gap='8px';r.style.margin='10px 0';
+ [['all','Pick all'],['none','Clear']].forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className='alt sm';b.textContent=n;b.onclick=()=>{P.sel=k==='all'?PTRAPS.map(t=>t.id):[];save();renderPT()};r.appendChild(b)});box.appendChild(r);
+ const fh=document.createElement('h3');fh.className='acH';fh.textContent='Question type';box.appendChild(fh);
+ const f=document.createElement('div');f.className='seg';[['both','Both'],['pick','Pick the transcription'],['type','Type it']].forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className=P.fmt===k?'':'alt';b.textContent=n;b.onclick=()=>{P.fmt=k;save();renderPT()};f.appendChild(b)});box.appendChild(f);
+ const go=document.createElement('button');go.type='button';go.id='ptGo';go.style.marginTop='14px';go.textContent=P.sel.length?`Start: 10 questions ▸`:'Pick at least one trap';go.disabled=!P.sel.length;go.onclick=ptStart;box.appendChild(go)}
+PG[0][2].splice(1,0,['ptr']);
+{const pi=playItem;playItem=function(it){if(it[0]==='ptr'){const P=ptS();const st=Object.values(P.st).reduce((a,x)=>[a[0]+x.c,a[1]+x.c+x.w],[0,0]);
+  return {n:'Polish traps',d:'θ ð, final devoicing, vowel length, weak forms, ŋɡ, w–v, aspiration, dark l and r: the slips Polish speakers make.',ic:'target',best:st[1]?Math.round(100*st[0]/st[1])+'% right':null,attr:{pt:1},go:()=>nav('ptFocus')}}return pi(it)}}
+SECTIONS.push('ptFocus');SCR.ptFocus={tab:'playT',parent:'playT',title:'Polish traps',render:()=>renderPT()};
+PREF.unshift(['pt','trans']);AIC.ptrap='target';
 /* ---------- Compete: class groups, duels, weekly league ----------
    Only on the website version, where site.js sets window.SCHWA_SB (a Supabase client).
    In Claude, nothing here runs. */
