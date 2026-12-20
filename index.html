@@ -2118,7 +2118,7 @@ const ccWhere=s=>CCPOS.filter(p=>p.s===s);
 const ccDesc=s=>{const c=C.find(x=>x.s===s);if(!c)return s;const m=c.m==='lateral'?'lateral approximant':c.m;const pl=s==='w'?'labio-velar (bilabial + velar)':c.p;return `${c.v} ${pl} ${m}`};
 const RSHORT={'bilabial':'Bilab.','labio-dental':'Lab-dent.','dental':'Dental','alveolar':'Alveol.','post-alveolar':'Post-alv.','palato-alveolar':'Pal-alv.','palatal':'Palatal','velar':'Velar','glottal':'Glottal'};
 const CSHORT={plosive:'Plos.',affricate:'Affr.',fricative:'Fric.',nasal:'Nasal',approximant:'Appr.'};
-function ccTable(o){o=o||{};const has=(k,side)=>(o.marks||{})[k+'|'+side]||'';
+function ccTable(o){o=o||{};const has=(k,side)=>{const v=(o.marks||{})[k+'|'+side];return typeof v==='string'&&/^[a-z -]{0,20}$/.test(v)?v:''};
  return `<div class="cc"><table><tr><th></th>${CC.cols.map(c=>`<th data-col="${c}"><span class="lg">${cap(c)}</span><span class="smh">${CSHORT[c]}</span></th>`).join('')}</tr>${CC.rows.map(r=>`<tr><th data-row="${r}"><span class="lg">${cap(r)}</span><span class="smh">${RSHORT[r]}</span></th>${CC.cols.map(c=>{const k=r+'|'+c;const l=CC.cells[k]||[];const hl=o.hlCell===k;
   const half=(side,s)=>{const show=o.show||(o.placed&&o.placed[k+'|'+side])||(o.reveal&&o.reveal.has(k+'|'+side));const txt=show?(o.placed&&o.placed[k+'|'+side]||s||''):'';return `<button type="button" class="cch ${has(k,side)}${hl&&(o.hlSide==null||o.hlSide===side)?' hl':''}" data-k="${k}" data-s="${side}">${esc(txt)}</button>`};
   return `<td class="${l.length?'':'empty'}">${l.length===2?half(0,l[0])+'<i class="sl">/</i>'+half(1,l[1]):half(-1,l[0]||'')}</td>`}).join('')}</tr>`).join('')}</table></div>`}
@@ -2759,6 +2759,7 @@ const petOf=()=>({xp:+S.xp||0,skin:S.skin,outfit:S.outfit||{},name:S.name||'',st
 const cpPet=(p,mood)=>{const c=blossomCanvas({stage:stageOf(+(p&&p.xp)||0),skin:p&&p.skin!==undefined?p.skin:S.skin,outfit:(p&&p.outfit)||{},mood:mood||'happy'});c.className='spr cpPet';return c};
 
 if(CMP.sb){
+ if(!/\.test$/.test(location.hostname))setTimeout(()=>{try{delete window.__pq}catch(e){window.__pq=undefined}},0);
  SECTIONS.push('compete');
  SCR.compete={tab:'playT',parent:'playT',title:'Compete',render:()=>cpOpen()};
  /* weekly points: XP you earn on Normal or Hard, counted per calendar week (Monday to Sunday) */
@@ -2834,8 +2835,16 @@ function cpMake(topic){R=Math.random;let qs;
  return JSON.parse(JSON.stringify(shuf(qs)))}
 function cpPlay(d){R=Math.random;if(d.id){S.cpStarted={id:d.id,total:d.qs.length};save()}
  start({kind:'duel',exam:1,title:'Duel · '+d.title,qs:JSON.parse(JSON.stringify(d.qs)),cpDuel:d,again:()=>nav('compete')});if(B)B.cpT0=Date.now()}
+/* questions in a duel come from another player's device: only plain, known-shape data may be shown */
+const CP_TXT=new Set(['items','bins','id','q','x','a','o','say','hint','h','why','w','note','ans','v','sym','given','lbl','label','title']);
+function cpSafeQs(qs){if(!Array.isArray(qs)||!qs.length||qs.length>30)return false;
+ const ok=(v,key,depth)=>{if(depth>6)return false;if(v===null||typeof v==='boolean')return true;if(typeof v==='number')return isFinite(v);
+  if(typeof v==='string'){if(v.length>2000||/<\s*[a-zA-Z!\/?]|`|javascript:/i.test(v))return false;if(/[<>]/.test(v)&&!CP_TXT.has(key))return false;if(/["']/.test(v)&&!CP_TXT.has(key))return false;return true}
+  if(Array.isArray(v))return v.length<200&&v.every(x=>ok(x,key,depth+1));
+  if(typeof v==='object'){const ks=Object.keys(v);return ks.length<80&&ks.every(k=>/^[A-Za-z0-9_|. -]{1,40}$/.test(k)&&ok(v[k],k,depth+1))}return false};
+ return qs.every(q=>q&&typeof q==='object'&&typeof q.t==='string'&&Object.prototype.hasOwnProperty.call(RENDER,q.t)&&(q.o===undefined||Array.isArray(q.o))&&(q.items===undefined||Array.isArray(q.items))&&(q.bins===undefined||Array.isArray(q.bins))&&ok(q,'',0))}
 async function cpPlayExisting(du){if(CMP.busy)return;CMP.busy=true;try{const {data,error}=await CMP.sb.from('duels').select('qs').eq('id',du.id).single();if(error)throw error;
-  cpPlay({id:du.id,title:du.title,qs:data.qs})}catch(e){CMP.msg=cpErr(e);cpRender()}finally{CMP.busy=false}}
+  if(!cpSafeQs(data.qs))throw new Error('This duel has broken questions, so it can’t be played. Ask for a new one.');cpPlay({id:du.id,title:du.title,qs:data.qs})}catch(e){CMP.msg=cpErr(e);cpRender()}finally{CMP.busy=false}}
 
 /* ---------- screens ---------- */
 async function cpOpen(){show('compete');if(!CMP.user){cpGateCheck();return}
@@ -3273,7 +3282,7 @@ let bakT=0;
 /* daily-ish cloud backup while playing */
 window.__cloudBak=()=>{if(Date.now()-bakT>10*60*1000){bakT=Date.now();cloudBak(S)}};
 window.__merge={prog,mergeS};window.__acct={get cloud(){return CLOUD},pushCloud,localBak,cloudBak,localBaks,cloudBaks,prog,mergeS,applyS};
-window.__why=whyWrong;window.__cc=s=>ccWhere(s);window.__spk=SPK;window.__pq={ans:ok=>answer(ok,'test'),petCanvas,STAGES,VV:s=>VBY[s],G,build,ZONES,ARC,norm,W,answerText,S,VCP,eqT,SOUNDS,topicOf,FC,openPage,startFlash};
+window.__why=whyWrong;window.__cc=s=>ccWhere(s);window.__spk=SPK;window.__pq={RENDER,ans:ok=>answer(ok,'test'),petCanvas,STAGES,VV:s=>VBY[s],G,build,ZONES,ARC,norm,W,answerText,S,VCP,eqT,SOUNDS,topicOf,FC,openPage,startFlash};
 refresh();
 }
 </script>
