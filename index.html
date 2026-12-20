@@ -312,6 +312,7 @@ body[data-btn] button.socWho::before,body[data-btn] button.socWho::after{display
 .petal{position:fixed;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:70% 0 70% 0;pointer-events:none;z-index:3000;box-shadow:0 0 0 1px rgba(58,20,48,.25);animation:petal 1.4s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes petal{0%{transform:translate(0,0) rotate(0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#petHome.yay,#petHome.oops,#petHome.sleeping{animation:none!important}.petal{display:none}}
+.pstep.rev{border-color:#e8a23a;background:#fff6e6}.pstep.rev em{color:#b86e00}#clSlip{margin:8px 2px 14px;line-height:1.5}
 #battle.answered .kb{display:none}
 .set #btnSty{grid-column:2/-1;justify-self:start;justify-content:flex-start;display:flex;flex-wrap:wrap;gap:8px}
 .nw{white-space:nowrap}
@@ -2235,6 +2236,8 @@ S.ccl=Object.assign({step:0,st:{},scaffold:true,sessions:0,taught:-1},S.ccl||{})
 const cst=s=>CL.st[s]||(CL.st[s]={c:0,w:0,streak:0,lvl:0,last:-9,mis:{},due:0});
 const unlockedSounds=()=>CSTEPS.slice(0,Math.min(CL.step,Math.max(CL.taught,0))+1).flat();
 const isKnown=s=>cst(s).lvl>=2;
+const wasLearned=s=>{const t=cst(s);return !!t.ever||CSTEPS.slice(0,CL.step).flat().includes(s)};
+const slipped=()=>unlockedSounds().filter(s=>!isKnown(s)&&wasLearned(s));
 const stepDone=i=>CSTEPS[i].every(isKnown);
 const placeWhy=s=>{const c=C.find(x=>x.s===s);const w=ccWhere(s);const [r,col]=w[0].k.split('|');const side=w[0].side;
  return[`<b>Row: ${esc(r)}</b>. ${esc(cap(PLACE_X[r]||''))}.${s==='w'?' /w/ also uses the back of the tongue, so it appears in the velar row too.':''}`,
@@ -2244,12 +2247,12 @@ const placeWhy=s=>{const c=C.find(x=>x.s===s);const w=ccWhere(s);const [r,col]=w
 function learnPick(){const pool=unlockedSounds();const qi=B.n;const cur=CSTEPS[CL.step];const lastS=B.lastS;
  const relearn=pool.filter(s=>cst(s).due&&qi>=cst(s).due&&s!==lastS);let s=null;
  if(B.first&&B.first.length)s=B.first.shift();else if(relearn.length)s=relearn[0];
- else{const W2=pool.filter(x=>x!==lastS||pool.length===1).map(x=>{const t=cst(x);let w=1+(2-Math.min(2,t.lvl))*2;if(cur.includes(x)&&t.streak<3)w+=5;if(t.w>t.c)w+=2;if(qi-t.last<2)w*=.3;return[x,w]});const tot=W2.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot;for(const [x,w] of W2){r-=w;if(r<=0){s=x;break}}s=s||W2[0][0]}
+ else{const W2=pool.filter(x=>x!==lastS||pool.length===1).map(x=>{const t=cst(x);let w=1+(2-Math.min(2,t.lvl))*2;if(cur.includes(x)&&t.streak<3)w+=5;if(t.lvl<2&&wasLearned(x))w+=15;if(t.w>t.c)w+=2;if(qi-t.last<2)w*=.3;return[x,w]});const tot=W2.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot;for(const [x,w] of W2){r-=w;if(r<=0){s=x;break}}s=s||W2[0][0]}
  B.lastS=s;const ex=exTxt(s,(C.find(x=>x.s===s)||{}).w||'');const w0=ccWhere(s)[0];const [rr,cc]=w0.k.split('|');
  return{t:'cell',id:'kl'+s+qi,q:`Where does /${s}/ go?`+(w0.side>=0?' Pick the correct half.':''),v:s,sym:s,say:ex,learn:1,x:`/${s}/ = ${ccDesc(s)}: ${rr} row, ${cc} column${w0.side===0?', left half (voiceless first)':w0.side===1?', right half (voiced second)':''}.`}}
 const CLR={pick:()=>learnPick(),record:(q,ok,g)=>learnRecord(q,ok,g),isRec:q=>q.t==='cell',label:()=>'STEP '+(CL.step+1)+' of 12',init:b=>{b.known0=CCSYM.filter(isKnown);b.step0=CL.step}};
 function learnRecord(q,ok,given){const t=cst(q.v);t.last=B.n;
- if(ok){t.c++;t.streak++;t.ws=0;if(t.due)t.due=0;if(t.streak>=3)t.lvl=2;else if(t.lvl<1)t.lvl=1}
+ if(ok){const back=wasLearned(q.v);t.c++;t.streak++;t.ws=0;if(t.due)t.due=0;if(t.streak>=(back?2:3)){t.lvl=2;t.ever=1}else if(t.lvl<1)t.lvl=1}
  else{t.w++;t.streak=0;t.ws=(t.ws||0)+1;if(t.ws>=2||t.lvl<2)t.lvl=1;t.due=B.n+2;const g=String(given).split('|');const key=g[0]+'|'+g[1]+'|'+g[2];t.mis[key]=(t.mis[key]||0)+1}
  const before=CL.step;if(CL.step<CSTEPS.length-1&&CL.taught>=CL.step&&stepDone(CL.step)){CL.step++;B.stepUp=(B.stepUp||0)+1;flashStep(before)}save()}
 function flashStep(i){if(!B||!B.learn)return;const n=CSTEPS[CL.step];$('#fbX').insertAdjacentHTML('afterbegin',`<div class="stepup">Step ${i+1} mastered! Next time you’ll meet ${n.map(s=>`<span class="ipa">/${esc(s)}/</span>`).join(' ')}.</div>`);confettiAt($('.qcard'))}
@@ -2257,7 +2260,9 @@ function flashStep(i){if(!B||!B.learn)return;const n=CSTEPS[CL.step];$('#fbX').i
 function trouble3(){return Object.entries(CL.st).filter(([s,t])=>t.w>0&&unlockedSounds().includes(s)).sort((a,b)=>(b[1].w-b[1].c*.25)-(a[1].w-a[1].c*.25)).slice(0,4)}
 function renderLearn(){const known=CCSYM.filter(isKnown).length;const tot=Object.values(CL.st).reduce((a,t)=>[a[0]+t.c,a[1]+t.w],[0,0]);const acc=tot[0]+tot[1]?Math.round(100*tot[0]/(tot[0]+tot[1])):0;
  $('#clStats').innerHTML=`<div class="stat"><b>${known}</b><small>of 24 learned</small></div><div class="stat"><b>${Math.min(CL.step+1,12)}</b><small>step of 12</small></div><div class="stat"><b>${acc}%</b><small>accuracy</small></div><div class="stat"><b>${CL.sessions}</b><small>sessions</small></div>`;
- $('#clPath').innerHTML=CSTEPS.map((st,i)=>{const done=stepDone(i),cur=i===CL.step&&!done,lock=i>CL.step;return `<div class="pstep ${done?'done':cur?'cur':lock?'lock':''}"><small>${i+1}</small><span class="ipa">${st.map(esc).join(' ')}</span><em>${done?'✓':cur?'now':lock?'locked':''}</em><div class="mdots">${st.map(s=>`<i class="l${cst(s).lvl}" title="${esc(s)}"></i>`).join('')}</div></div>`}).join('');
+ $('#clPath').innerHTML=CSTEPS.map((st,i)=>{const done=stepDone(i),cur=i===CL.step&&!done,lock=i>CL.step,rev=!done&&i<CL.step;return `<div class="pstep ${done?'done':cur?'cur':lock?'lock':rev?'rev':''}"><small>${i+1}</small><span class="ipa">${st.map(esc).join(' ')}</span><em>${done?'✓':cur?'now':lock?'locked':rev?'review':''}</em><div class="mdots">${st.map(s=>`<i class="l${cst(s).lvl}" title="${esc(s)}"></i>`).join('')}</div></div>`}).join('');
+ {const sl=slipped(),cu=CSTEPS[CL.step].filter(x=>!isKnown(x));let n=$('#clSlip');if(!n){n=document.createElement('p');n.id='clSlip';n.className='figcap';$('#clPath').after(n)}
+  n.innerHTML=sl.length?`Needs a refresh: ${sl.map(x=>`<span class="ipa">/${esc(x)}/</span>`).join(' ')}. You knew ${sl.length>1?'these':'this'} before but slipped once. Get ${sl.length>1?'each':'it'} right twice in a row and ${sl.length>1?'they come':'it comes'} back. Practice sessions now ask ${sl.length>1?'them':'it'} more often.`+(cu.length?` Still learning: ${cu.map(x=>`<span class="ipa">/${esc(x)}/</span>`).join(' ')} (3 right in a row).`:''):'';}
  const marks={};CCPOS.forEach(p=>{const t=cst(p.s);if(unlockedSounds().includes(p.s))marks[p.k+'|'+p.side]=t.lvl>=2?'good':t.w>t.c?'bad':'learn'});const rev=new Set(CCPOS.filter(p=>unlockedSounds().includes(p.s)).map(p=>p.k+'|'+p.side));
  $('#clChart').innerHTML=ccTable({reveal:rev,marks});
  const tr=trouble3();$('#clTrouble').innerHTML=tr.length?tr.map(([s,t])=>{const top=Object.entries(t.mis).sort((a,b)=>b[1]-a[1])[0];let where='';if(top){const [r,c,sd]=top[0].split('|');where=`you often tap <b>${esc(r)} ${esc(c)}${sd==='0'?' (left)':sd==='1'?' (right)':''}</b> (${top[1]}×)`}
@@ -2352,7 +2357,8 @@ window.__dt={parseDesc,gradeDesc,dtypFor,descAns};
 const VSTEPS=[['iː','ɪ'],['uː','ʊ'],['e','æ'],['ɑː','ɒ'],['ɔː'],['ʌ'],['ɜː','ə']];
 S.vcl=Object.assign({step:0,st:{},scaffold:true,sessions:0,taught:-1},S.vcl||{});const VLs=S.vcl;
 const vst=s=>VLs.st[s]||(VLs.st[s]={c:0,w:0,streak:0,lvl:0,last:-9,due:0,ws:0,dx:0,dy:0,nm:0,near:{}});
-const vKnown=s=>vst(s).lvl>=2;const vStepDone=i=>VSTEPS[i].every(vKnown);
+const vKnown=s=>vst(s).lvl>=2;
+const vWas=s=>{const t=vst(s);return !!t.ever||VSTEPS.slice(0,VLs.step).flat().includes(s)};const vStepDone=i=>VSTEPS[i].every(vKnown);
 const vUnlocked=()=>VSTEPS.slice(0,Math.min(VLs.step,Math.max(VLs.taught,0))+1).flat();
 const VTIP={'iː':'The highest, most front vowel: long, with spread lips.','ɪ':'Next to /iː/ but a little lower and nearer the centre, and short.','uː':'High at the back with rounded lips: long.','ʊ':'Near /uː/ but lower and more central, and short.','e':'Front, halfway down: the vowel in "bed".','æ':'Front and open: lower than /e/, the jaw drops.','ɑː':'Open and back, long, lips neutral: the "car" vowel.','ɒ':'Also open and back, but short and with rounded lips.','ɔː':'Back, about halfway down, long and rounded: "saw".','ʌ':'Low and central: not as far back as /ɑː/, and short.','ɜː':'Right in the middle of the chart, long: "bird".','ə':'Schwa: the middle of the chart, short, only in unstressed syllables.'};
 const vWhy=v=>[`<b>Height: ${esc(HN[v.h])}</b>, so ${v.h==='high'?'near the top of the chart (tongue close to the roof of the mouth)':v.h==='mid'?'about halfway down':'near the bottom (jaw open, tongue low)'}.`,`<b>Position: ${esc(v.a)}</b>, so ${v.a==='front'?'on the left side':v.a==='back'?'on the right side':'in the middle'}.`,`<b>${v.t==='tense'?'Tense (long)':'Lax (short)'}</b>, lips ${esc(v.l)}.`,esc(VTIP[v.s]||'')];
@@ -2360,11 +2366,11 @@ const vKnownMarks=ex=>V.filter(v=>vKnown(v.s)&&v.s!==ex).map(v=>[v.s,v.x,v.y]);
 function vPick(){const pool=vUnlocked();const qi=B.n;const cur=VSTEPS[VLs.step];const lastS=B.lastS;let s=null;
  const re=pool.filter(x=>vst(x).due&&qi>=vst(x).due&&x!==lastS);
  if(B.first&&B.first.length)s=B.first.shift();else if(re.length)s=re[0];
- else{const W2=pool.filter(x=>x!==lastS||pool.length===1).map(x=>{const t=vst(x);let w=1+(2-Math.min(2,t.lvl))*2;if(cur.includes(x)&&t.streak<3)w+=5;if(t.w>t.c)w+=2;if(qi-t.last<2)w*=.3;return[x,w]});const tot=W2.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot;for(const [x,w] of W2){r-=w;if(r<=0){s=x;break}}s=s||W2[0][0]}
+ else{const W2=pool.filter(x=>x!==lastS||pool.length===1).map(x=>{const t=vst(x);let w=1+(2-Math.min(2,t.lvl))*2;if(cur.includes(x)&&t.streak<3)w+=5;if(t.lvl<2&&vWas(x))w+=15;if(t.w>t.c)w+=2;if(qi-t.last<2)w*=.3;return[x,w]});const tot=W2.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot;for(const [x,w] of W2){r-=w;if(r<=0){s=x;break}}s=s||W2[0][0]}
  B.lastS=s;return vDartQ(s,qi)}
 function vDartQ(s,qi){const v=VBY[s];return{t:'trap',id:'vl'+s+(qi||''),q:`Throw /${s}/ (as in "${v.w}") onto the chart.`,v:s,px:v.x,py:v.y,sym:s,say:v.w,known:VLs.scaffold?vKnownMarks(s):null,x:`/${s}/ = ${vdesc(v)}, lips ${v.l}. ${VTIP[s]||''}`}}
 function vRecord(q,ok,given){const s=q.v;const t=vst(s);t.last=B.n;let gx=null,gy=null;const m=String(given).match(/\(([\d.]+), ([\d.]+)\)/);if(m){gx=+m[1];gy=+m[2]}
- if(ok){t.c++;t.streak++;t.ws=0;if(t.due)t.due=0;if(t.streak>=3)t.lvl=2;else if(t.lvl<1)t.lvl=1}
+ if(ok){const back=vWas(s);t.c++;t.streak++;t.ws=0;if(t.due)t.due=0;if(t.streak>=(back?2:3)){t.lvl=2;t.ever=1}else if(t.lvl<1)t.lvl=1}
  else{t.w++;t.streak=0;t.ws=(t.ws||0)+1;if(t.ws>=2||t.lvl<2)t.lvl=1;t.due=B.n+2;
   let nb=null;if(gx!=null){t.dx+=gx-q.px;t.dy+=gy-q.py;t.nm++;let bd=9;V.forEach(v=>{const d=Math.hypot(v.x-gx,v.y-gy);if(d<bd){bd=d;nb=v.s}})}else{const g=String(given).replace(/\//g,'');if(VBY[g])nb=g}if(nb&&nb!==s)t.near[nb]=(t.near[nb]||0)+1}
  if(VLs.step<VSTEPS.length-1&&VLs.taught>=VLs.step&&vStepDone(VLs.step)){const before=VLs.step;VLs.step++;if(B&&B.learn){$('#fbX').insertAdjacentHTML('afterbegin',`<div class="stepup">Step ${before+1} mastered! Next time you’ll meet ${VSTEPS[VLs.step].map(x=>`<span class="ipa">/${esc(x)}/</span>`).join(' ')}.</div>`);confettiAt($('.qcard'))}}save()}
@@ -2375,7 +2381,7 @@ function vTipFor(s){const t=vst(s);const tips=[];if(t.nm){const dx=t.dx/t.nm,dy=
  const nb=Object.entries(t.near).sort((a,b)=>b[1]-a[1])[0];return (tips.length?'your darts land '+tips.join(' and '):'')+(nb?(tips.length?', ':'')+`often near /${nb[0]}/`:'')}
 function renderVL(){const known=V.filter(v=>vKnown(v.s)).length;const tot=Object.values(VLs.st).reduce((a,t)=>[a[0]+t.c,a[1]+t.w],[0,0]);const acc=tot[0]+tot[1]?Math.round(100*tot[0]/(tot[0]+tot[1])):0;
  $('#vlStats').innerHTML=`<div class="stat"><b>${known}</b><small>of 12 learned</small></div><div class="stat"><b>${Math.min(VLs.step+1,VSTEPS.length)}</b><small>step of ${VSTEPS.length}</small></div><div class="stat"><b>${acc}%</b><small>hits</small></div><div class="stat"><b>${VLs.sessions}</b><small>sessions</small></div>`;
- $('#vlPath').innerHTML=VSTEPS.map((st,i)=>{const done=vStepDone(i),cur=i===VLs.step&&!done,lock=i>VLs.step;return `<div class="pstep ${done?'done':cur?'cur':lock?'lock':''}"><small>${i+1}</small><span class="ipa">${st.map(esc).join(' ')}</span><em>${done?'✓':cur?'now':lock?'locked':''}</em><div class="mdots">${st.map(s=>`<i class="l${vst(s).lvl}"></i>`).join('')}</div></div>`}).join('');
+ $('#vlPath').innerHTML=VSTEPS.map((st,i)=>{const done=vStepDone(i),cur=i===VLs.step&&!done,lock=i>VLs.step,rev=!done&&i<VLs.step;return `<div class="pstep ${done?'done':cur?'cur':lock?'lock':rev?'rev':''}"><small>${i+1}</small><span class="ipa">${st.map(esc).join(' ')}</span><em>${done?'✓':cur?'now':lock?'locked':rev?'review':''}</em><div class="mdots">${st.map(s=>`<i class="l${vst(s).lvl}"></i>`).join('')}</div></div>`}).join('');
  const lab=V.filter(v=>vUnlocked().includes(v.s)).map(v=>v.s);$('#vlChart').innerHTML=chartSVG({labels:lab,dots:true});
  const tr=Object.entries(VLs.st).filter(([s,t])=>t.w>0).sort((a,b)=>(b[1].w-b[1].c*.25)-(a[1].w-a[1].c*.25)).slice(0,4);
  $('#vlTrouble').innerHTML=tr.length?tr.map(([s,t])=>{const tip=vTipFor(s);return `<div class="tr1"><span class="ipa">/${esc(s)}/</span><div><p>${t.c} hits · ${t.w} misses${tip?' · '+esc(tip):''}</p><p class="figcap">It sits ${esc(vdesc(VBY[s]))}.</p></div></div>`}).join(''):'<p class="figcap">No trouble vowels yet.</p>';
